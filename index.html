@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Karavany BB – prejdite sa karavanom</title>
+<meta name="description" content="Prenájom karavanov v Banskej Bystrici. Prejdite si karavan od dverí až po garáž a hneď uvidíte cenu na vaše dni.">
+<style>
+@font-face{font-family:Overpass;font-weight:500;font-display:swap;src:url(img/o5e.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4}
+@font-face{font-family:Overpass;font-weight:500;font-display:swap;src:url(img/o5.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Overpass;font-weight:900;font-display:swap;src:url(img/o9e.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4}
+@font-face{font-family:Overpass;font-weight:900;font-display:swap;src:url(img/o9.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+/* farby z ich poukazu a polepu: čierna a tri krajiny, zelené hory, oranžové mesto, modré more; --akc je farba práve vybranej krajiny */
+:root{--noc:#0b0b0b;--zel:#a7cf0e;--ora:#ee6e3f;--mod:#69c0ee;--akc:var(--zel);--fok:#0b0b0b;--den:#fff;--biela:#fff;--text:#0b0b0b;--tlm:#555;--ciara:#d5d5d5;
+  --okraj:max(20px,env(safe-area-inset-left));--pismo:Overpass,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:500 17px/1.5 var(--pismo);color:var(--text);background:var(--den);overflow-x:clip}
+h1,h2,h3,b,strong{font-weight:900}
+h1,h2{line-height:.98;letter-spacing:-.025em;text-wrap:balance}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--fok);outline-offset:3px;border-radius:8px}
+
+/* hlavička */
+[data-kraj='1']{--akc:var(--ora)}[data-kraj='2']{--akc:var(--mod)}
+.scena,.hlava,.kontakt{--fok:#fff}.hlava.den{--fok:#0b0b0b}
+.hlava{position:fixed;z-index:20;inset:0 0 auto;height:66px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 var(--okraj);color:#fff;background:var(--noc);transition:color .25s,background .25s}
+.logo.velke{width:min(420px,100%);height:auto;margin-top:44px}
+.znacka{display:flex;align-items:center;text-decoration:none}
+.logo{display:block;height:26px;width:auto;aspect-ratio:909/129;flex:none}
+.hlava nav{display:flex;align-items:center;gap:26px}
+.hlava nav a{text-decoration:none;white-space:nowrap}
+.hlava nav a:not(.tel):hover{text-decoration:underline;text-underline-offset:5px}
+.tel{background:#fff;color:var(--text);border-radius:10px;padding:9px 15px 8px;font-weight:900}
+.hlava.den{color:var(--text);background:var(--den)}
+.hlava.den .tel{background:var(--text);color:#fff}
+
+/* scéna: obraz cez celú výšku, vľavo šikmo odseknutý panel, dole pás áut (v detaile pás miestností) */
+.cesta{position:relative;background:var(--noc)}
+.scena{--pas:132px;--vrch:66px;--vys:calc(100svh - var(--vrch) - var(--pas));--rez:calc(var(--vys)*.139);--obraz:min(70vw,calc(var(--vys)*1.5));--lavo:clamp(20px,3.4vw,72px);color:#fff;background:var(--noc)}
+.plocha{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.obraz{position:absolute;right:0;top:var(--vrch);width:var(--obraz);height:var(--vys);background:#0b0b0b;overflow:hidden}
+.obraz canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel,.rez{position:absolute;left:0;top:var(--vrch);height:var(--vys);width:calc(100% - var(--obraz) + var(--rez))}
+.panel{background:var(--noc);clip-path:polygon(0 0,100% 0,calc(100% - var(--rez)) 100%,0 100%);padding:0 calc(var(--rez) + 26px) 0 var(--lavo);display:flex;flex-direction:column}
+.rez{left:calc(100% - var(--obraz) + var(--rez)/2 - 6px);width:45px;transform:skewX(-7.913deg);width:52px;background:linear-gradient(90deg,var(--zel) 15px,var(--ora) 15px 30px,var(--mod) 30px 45px,var(--noc) 45px)}
+.vrstvy{flex:1;display:grid;align-items:center;min-height:0}
+.vrstvy>*{grid-area:1/1}
+.uvod h1,.zaver h2{font-size:clamp(38px,4.1vw,84px)}
+.uvod p{margin-top:18px;max-width:30ch;font-size:clamp(16px,1.2vw,20px);color:#e4e4e4}
+.uvod .tlac,.zaver .tlac{margin-top:26px}
+.tlac{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:12px;background:var(--akc);color:#0b0b0b;font-weight:900;font-size:18px;padding:15px 22px 13px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.tlac:hover{background:#fff}
+.tlac svg{width:15px;height:17px;fill:currentColor;margin-top:-3px}
+.kde{opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.kde.je{opacity:1;visibility:visible}
+.kde h2{font-size:clamp(30px,3.1vw,60px);min-height:1.96em;display:flex;align-items:flex-end}
+.napis{animation:vjazd .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes vjazd{from{opacity:0;transform:translateX(26px)}}
+.kde ol{list-style:none;padding:0;margin-top:20px}
+.kde button{all:unset;cursor:pointer;display:block;position:relative;padding:4px 0 3px 18px;font-size:clamp(15px,1.1vw,18px);line-height:1.25;color:#bdbdbd;border-left:3px solid #4a4a4a}
+.kde button:hover{color:#fff}
+.kde button:focus-visible{outline:3px solid var(--fok)}
+.kde [aria-current=true]{color:#fff;border-left-color:var(--akc);font-weight:900}
+.zaver{opacity:0;visibility:hidden}
+.model{flex:none;border-top:2px solid #4a4a4a;padding:16px 0 20px}
+.model b{display:block;font-size:clamp(19px,1.5vw,26px);line-height:1.15;letter-spacing:-.01em}
+.od{display:flex;align-items:baseline;gap:.28em;font-weight:900;line-height:.95;letter-spacing:-.03em;color:var(--akc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.od i{font-style:normal;font-size:.42em;letter-spacing:-.01em;color:#fff}
+.model .od{font-size:clamp(50px,5.2vw,96px);margin:10px 0 8px}
+.model>span{display:block;color:#d2d2d2;font-size:16px;line-height:1.35}
+.model button{all:unset;cursor:pointer;margin-top:10px;font-weight:900;color:var(--akc);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.model button:focus-visible{outline:3px solid var(--fok);outline-offset:4px}
+.pas{position:absolute;left:0;right:0;bottom:0;height:var(--pas);background:#151515;margin:0;padding:0 calc(var(--okraj) - 8px);list-style:none;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.pas::-webkit-scrollbar{display:none}
+.pas li{flex:1 0 132px}
+.pas button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 8px 4px;font-size:14px;line-height:1.15;text-align:center;color:#bdbdbd;border-top:4px solid transparent;white-space:nowrap}
+.pas img{width:104px;height:56px;object-fit:contain;opacity:.72;transition:opacity .2s}
+.pas button:hover,.pas [aria-current=true]{color:#fff}.pas button:hover img,.pas [aria-current=true] img{opacity:1}
+.pas [aria-current=true]{border-top-color:var(--akc);background:#2b2b2b}
+.pas b{font-size:15px;line-height:1;color:#fff;margin-top:auto}.pas [aria-current=true] b{color:var(--akc)}
+.pas button:focus-visible{outline:3px solid var(--fok);outline-offset:-4px}
+@media (min-width:1100px){#pas{gap:0}#pas li{flex:1 1 0;min-width:0}#pas button{white-space:normal;font-size:clamp(13px,.82vw,16px);padding:8px 4px 2px;justify-content:flex-start}#pas img{width:min(100%,104px);height:50px}}
+.fotky{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);list-style:none;padding:0}
+
+/* ponuka */
+main section{padding:clamp(72px,10vw,130px) var(--okraj)}
+.sirka{max-width:1180px;margin:0 auto}
+.ponuka h2,.podmienky h2,.kontakt h2{font-size:clamp(38px,5.4vw,76px);max-width:14ch}
+.volby{position:sticky;top:60px;z-index:10;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin:34px 0 10px;padding:14px 0;background:var(--den);border-bottom:2px solid var(--text)}
+.sezony{display:flex;border-radius:12px;background:#ececec;padding:4px;border:0;min-width:0}
+.sezony label{position:relative;cursor:pointer}
+.sezony input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.sezony span{display:block;padding:8px 15px 7px;border-radius:9px;line-height:1.2;white-space:nowrap}
+.sezony small{display:block;font-size:13px;color:var(--tlm);font-variant-numeric:tabular-nums}
+.sezony input:checked+span{background:#fff}
+.sezony input:focus-visible+span{outline:3px solid var(--fok)}
+.dni{display:flex;align-items:center;gap:8px}
+.dni button{width:44px;height:44px;border-radius:11px;border:2px solid var(--text);background:none;font-weight:900;font-size:22px;line-height:1;cursor:pointer}
+.dni button:hover{background:var(--text);color:#fff}
+.dni output{min-width:74px;text-align:center;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.balik{display:flex;align-items:center;gap:10px;cursor:pointer}
+.balik input{width:22px;height:22px;accent-color:var(--text)}
+.auta{list-style:none;padding:0}
+.auta li{position:relative;display:grid;grid-template-columns:180px 132px 1fr auto;gap:8px 28px;align-items:center;padding:16px 0;border-bottom:1px solid var(--ciara)}
+.auta .von{width:180px;height:106px;object-fit:contain;display:block}
+.auta .dnu{position:relative;width:132px;height:88px;border-radius:12px;overflow:hidden;background:#ddd}
+.auta .dnu img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.auta .dnu svg{position:absolute;left:8px;bottom:8px;width:30px;height:30px;padding:9px 8px 9px 10px;border-radius:50%;background:var(--akc);fill:#0b0b0b}
+.auta h3{font-size:23px;line-height:1.15;letter-spacing:-.01em}
+.auta h3 button{all:unset;cursor:pointer}
+.auta h3 button::after{content:"";position:absolute;inset:0;border-radius:10px}
+.auta h3 button:focus-visible::after{outline:3px solid var(--fok)}
+.auta li:hover h3{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.auta li:hover .dnu img{transform:scale(1.07)}
+.auta p{color:var(--tlm)}
+.cena{text-align:right;font-variant-numeric:tabular-nums}
+.cena b{display:block;font-size:40px;line-height:1;letter-spacing:-.03em;white-space:nowrap}.cena i{font-style:normal;font-size:17px;letter-spacing:0;margin-left:7px}
+.cena small{font-size:15px;color:var(--tlm)}
+.auta .nie .cena,.auta .nie .von{opacity:.55}
+
+.pozn{margin-top:20px;max-width:68ch;color:var(--tlm)}
+
+/* podmienky a kontakt */
+.podmienky{background:var(--zel)}.podmienky dd{color:#23290a!important}
+.podmienky dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:34px 48px;margin-top:44px}
+.podmienky dt{font-weight:900;font-size:21px;line-height:1.2}
+.podmienky dd{margin:6px 0 0;color:var(--tlm);max-width:44ch}
+.poukaz{background:var(--ora)}
+.poukaz .sirka{display:grid;grid-template-columns:1fr minmax(0,1.15fr);gap:30px clamp(28px,5vw,80px);align-items:center}
+.poukaz h2{font-size:clamp(38px,5.4vw,76px);max-width:9ch}.poukaz p{margin:20px 0 26px;max-width:36ch;font-size:19px}
+.poukaz .tlac{background:#0b0b0b;color:#fff}.poukaz .tlac:hover{background:#333}
+.kraje{display:flex;aspect-ratio:1.5;border-radius:14px;overflow:hidden;background:#0b0b0b}.kraje canvas{flex:1;min-width:0;width:33.4%;height:100%;display:block}
+.kontakt{background:var(--noc);color:#fff;border-top:24px solid;border-image:linear-gradient(90deg,var(--zel) 33.4%,var(--ora) 33.4% 66.7%,var(--mod) 66.7%) 1}
+.kontakt{position:relative;overflow:hidden}.kontakt .sirka{position:relative;z-index:1}
+.kfoto{position:absolute;top:0;bottom:0;right:-50px;width:calc(44% + 50px);transform:skewX(-7.913deg);overflow:hidden;padding-left:45px;background:linear-gradient(90deg,var(--zel) 15px,var(--ora) 15px 30px,var(--mod) 30px)}
+.kfoto div{height:100%;overflow:hidden;display:grid;grid-template-rows:1fr 1fr;gap:10px;background:var(--noc)}.kfoto img{display:block;width:calc(100% - 5px);height:100%;min-height:0;margin-left:-25px;object-fit:cover;object-position:50% 62%;transform:skewX(7.913deg) scale(1.09)}
+@media (min-width:761px){.kontakt small{max-width:46ch}}
+.kontakt .cislo{display:inline-block;margin:26px 0 22px;font-weight:900;font-size:clamp(34px,6.6vw,92px);line-height:1;letter-spacing:-.03em;text-decoration:none;white-space:nowrap;color:var(--akc)}
+.kontakt .cislo:hover{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:10px}
+.kontakt address{font-style:normal;color:#d2d2d2;margin-top:22px}
+.kontakt small{display:block;margin-top:56px;font-size:14px;color:#aaa}
+
+/* detail karavanu: rovnaká scéna cez celú obrazovku, v paneli údaje, dole miestnosti */
+html:has(dialog[open]){overflow:hidden}
+.detail{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;overscroll-behavior:contain}
+.detail::backdrop{background:var(--noc)}
+.detail[open]{animation:otvor .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes otvor{from{opacity:0;transform:translateY(26px)}}
+.detail.scena{--vrch:0px;--pas:78px;--vys:calc(100dvh - var(--pas));--obraz:min(66vw,calc(var(--vys)*1.45))}
+.detail .obraz{cursor:pointer;touch-action:pan-y}
+.detail .panel{padding-top:24px;overflow:auto;scrollbar-width:none}
+.detail h2{font-size:clamp(28px,2.7vw,50px)}
+#d-typ{margin-top:8px;color:#d2d2d2}
+.zavri{position:absolute;z-index:4;right:20px;top:20px;height:50px;border:0;border-radius:12px;background:var(--noc);color:#fff;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:10px;padding:3px 18px 0}
+.zavri:hover{background:#000}
+.zavri svg{width:14px;height:14px;stroke:#fff;stroke-width:3;stroke-linecap:round;margin-top:-3px}
+.d-miesto{position:absolute;z-index:3;right:20px;bottom:20px;display:flex;gap:8px}
+.d-miesto button{width:50px;height:50px;border-radius:50%;border:0;background:rgba(0,0,0,.82);cursor:pointer;display:grid;place-items:center}
+.d-miesto button:hover{background:#000}
+.d-miesto svg{width:17px;height:17px;fill:#fff}
+.d-miesto .hraj.popis{width:auto;border-radius:12px;display:flex;align-items:center;gap:10px;padding:3px 20px 0;font-weight:900;font-size:17px;color:#0b0b0b}.d-miesto .popis svg{margin-top:-3px}
+.d-miesto .hraj{background:var(--akc)}.d-miesto .hraj:hover{background:#fff}.d-miesto .hraj svg{fill:#0b0b0b}
+.d-cena{display:grid;gap:3px;margin-top:14px;font-variant-numeric:tabular-nums}
+#d-od{font-size:clamp(46px,4.4vw,80px);margin-top:18px}
+.d-cena b{font-size:24px;line-height:1.1;letter-spacing:-.01em}
+.d-cena span{color:#d2d2d2}
+.udaje{margin:16px 0 0;border-top:2px solid #4a4a4a}
+.udaje div{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:7px 0 6px;border-bottom:1px solid #333;line-height:1.32;font-size:16px}
+.udaje dt{color:#bdbdbd}
+.udaje dd{margin:0;font-variant-numeric:tabular-nums}
+.d-pozn{margin-top:12px;font-size:14.5px;line-height:1.4;color:#bdbdbd}
+.panel .volaj{margin-top:18px;align-self:stretch;justify-content:center;position:sticky;bottom:18px;z-index:1;box-shadow:0 18px 0 var(--noc),0 -10px 0 var(--noc)}
+.d-plan{margin:18px 0 24px;background:#fff;border-radius:10px;padding:10px}
+.d-plan img{display:block;width:100%;height:auto;max-height:130px;object-fit:contain}
+.detail .pas li{flex:1 0 auto}
+.detail .pas button{position:relative;font-size:16px;padding:6px 18px 2px;border-top:0}
+.detail .pas i{position:absolute;left:0;top:0;height:5px;width:100%;transform-origin:0 0;transform:scaleX(0);background:var(--akc)}
+
+@media (max-width:760px){
+  .kfoto{position:static;width:auto;margin-top:30px;transform:none;padding:0}.kfoto div{display:block}.kfoto img{width:100%;height:auto;margin:0;transform:none}.kfoto img+img{margin-top:8px}
+  .poukaz .sirka{grid-template-columns:1fr}.cena b{font-size:32px}
+  .hlava nav a:not(.tel){display:none}
+  .hlava{height:60px}
+  .scena{--vrch:60px;--pas:104px;--obraz:100vw;--ovys:min(76vw,44svh);--sk:34px}
+  .obraz{height:var(--ovys)}
+  .panel,.rez{top:calc(var(--vrch) + var(--ovys) - var(--sk));width:100%;height:calc(100% - var(--vrch) - var(--ovys) + var(--sk) - var(--pas))}
+  .panel{clip-path:polygon(0 var(--sk),100% 0,100% 100%,0 100%);padding:calc(var(--sk) + 8px) var(--okraj) 0}
+  .rez{left:0;width:100%;height:60px;transform:none;top:calc(var(--vrch) + var(--ovys) - var(--sk) - 24px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath fill='%23a7cf0e' d='M0 34L100 0V8.6L0 42.6z'/%3E%3Cpath fill='%23ee6e3f' d='M0 42L100 8V16.6L0 50.6z'/%3E%3Cpath fill='%2369c0ee' d='M0 50L100 16V24.6L0 58.6z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+  .vrstvy{align-items:start}
+  .uvod h1,.zaver h2{font-size:min(8.7vw,44px);letter-spacing:-.03em}
+  .uvod p{display:none}
+  .kde ol{margin-top:10px;columns:2;column-gap:14px}
+  .kde li{break-inside:avoid}.kde button{font-size:15px;padding:4px 0 3px 12px}
+  .uvod .tlac,.zaver .tlac{margin-top:14px;width:100%;justify-content:center}
+  .kde h2{font-size:30px;min-height:0}
+  .model{padding:10px 0 12px;display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:center}
+  .model .od{grid-column:1;font-size:46px;margin:5px 0 4px}.model>span{grid-column:1/3;font-size:15px}.model button{grid-column:2;grid-row:1/3;margin:0}
+  @media (max-height:700px){.kde ol{display:none}}
+  .pas li{flex:none}.pas button{padding:4px 9px 2px;font-size:13px;gap:4px}.pas img{width:86px;height:46px}
+  .volby{position:static;gap:12px 18px}
+  .sezony{width:100%}.sezony label{flex:1}.sezony span{padding:8px 6px 7px;text-align:center}.sezony small{font-size:11.5px;letter-spacing:-.01em}
+  .auta li{grid-template-columns:112px 1fr;gap:4px 16px;padding:18px 0}
+  .auta .von{display:none}.auta .dnu{width:112px;height:100px;grid-row:span 2}
+  .auta h3{font-size:18px}.auta p{font-size:15px}
+  .detail.scena{--vrch:0px;--ovys:76vw;--obraz:100vw;--pas:56px;overflow:auto}
+  .detail .obraz,.detail .panel,.detail .pas{position:relative;top:auto}
+  .detail .rez{display:none}
+  .detail .pas{position:sticky;top:0;z-index:3;padding:0 128px 0 8px}
+  .detail .pas button{padding:4px 14px 0;font-size:15.5px}
+  .detail .panel{clip-path:none;height:auto;padding:22px var(--okraj) 34px;overflow:visible}
+  .detail h2{font-size:28px}
+  .zavri{position:fixed;right:12px;top:12px;height:44px;padding:3px 14px 0}
+  .d-miesto{right:12px;bottom:12px}.d-miesto .sip{display:none}
+  .udaje div{grid-template-columns:100px 1fr}
+  .panel .volaj{align-self:stretch;justify-content:center;position:static}
+}
+@media (max-height:700px) and (min-width:761px){.scena{--pas:108px}#pas img{height:36px}#pas button{gap:4px;padding-top:6px}.kde ol{margin-top:12px}.kde button{padding:2px 0 1px 16px;font-size:14.5px}.kde h2{font-size:28px}.model{padding:10px 0 12px}.uvod .tlac{margin-top:18px}}
+@media (max-height:520px) and (min-width:761px){.kde ol,.uvod p{display:none}}
+
+@media (max-width:380px){.logo{height:21px}.hlava{gap:10px}}
+
+/* bez pohybu (nastavenie telefónu) alebo bez skriptov: obyčajná galéria */
+.pokoj .cesta{height:auto}
+.pokoj .plocha{position:static;height:auto;padding:100px var(--okraj) 60px}
+.pokoj .plocha .obraz,.pokoj .plocha .rez,.pokoj .plocha .pas,.pokoj .kde,.pokoj .zaver,.pokoj #spusti{display:none}
+.pokoj .model{margin-top:26px}
+.pokoj .plocha .panel{position:static;width:auto;height:auto;clip-path:none;padding:0 0 30px}
+.pokoj .fotky{position:static;width:auto;height:auto;clip-path:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;color:#fff}
+.pokoj .fotky img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){.napis,.detail[open]{animation:none}}
+</style>
+</head>
+<body class="pokoj">
+<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.body.className=''</script>
+
+<header class="hlava">
+  <a class="znacka" href="#hore"><svg class="logo" viewBox="-2 0 909 129" fill="currentColor" role="img" aria-label="karavanybb.sk"><g id="logo"><g transform="translate(0)"><path d="M7 0V100" fill="none" stroke="currentColor" stroke-width="17"/><path d="M42 27H63L34 62 64 101H42L19 71H12V53H19Z"/></g><g transform="translate(74)"><path d="M4 35H49a10 10 0 0 1 10 10V93H17a10 10 0 0 1-10-10V73a10 10 0 0 1 10-10H59" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(152)"><path d="M7 100V45a10 10 0 0 1 10-10H47" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(205)"><path d="M4 35H49a10 10 0 0 1 10 10V93H17a10 10 0 0 1-10-10V73a10 10 0 0 1 10-10H59" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(277)"><path d="M-1 27H18L34 76 50 27H69L43 101H25Z"/></g><g transform="translate(351)"><path d="M4 35H49a10 10 0 0 1 10 10V93H17a10 10 0 0 1-10-10V73a10 10 0 0 1 10-10H59" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(429)"><path d="M7 100V35H49a10 10 0 0 1 10 10V100" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(507)"><path d="M7 28V83a10 10 0 0 0 10 10H59M59 28V110a10 10 0 0 1-10 10H12" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(585)"><path d="M7 0V93H49a10 10 0 0 0 10-10V45a10 10 0 0 0-10-10H7" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(663)"><path d="M7 0V93H49a10 10 0 0 0 10-10V45a10 10 0 0 0-10-10H7" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(741)"><path d="M-1 84H16V101H-1Z"/></g><g transform="translate(767)"><path d="M60 35H17a10 10 0 0 0-10 10V54a10 10 0 0 0 10 10H47a10 10 0 0 1 10 10V83a10 10 0 0 1-10 10H4" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(843)"><path d="M7 0V100" fill="none" stroke="currentColor" stroke-width="17"/><path d="M42 27H63L34 62 64 101H42L19 71H12V53H19Z"/></g></g></svg></a>
+  <nav><a href="#cennik">Karavany a ceny</a><a href="#podmienky">Podmienky</a><a href="#poukaz">Darčekový poukaz</a><a class="tel" href="tel:+421949020025">0949 02 00 25</a></nav>
+</header>
+
+<div class="cesta" id="hore">
+  <section class="plocha scena" aria-label="Prehliadka karavanu">
+    <div class="obraz"><canvas aria-hidden="true"></canvas></div>
+    <i class="rez"></i>
+    <div class="panel">
+      <div class="vrstvy">
+        <div class="uvod">
+          <h1>Poďte sa pozrieť dnu</h1>
+          <p>Prenájom karavanov v Banskej Bystrici. Skrolujte alebo si dole vyberte, ktorým chcete prejsť.</p>
+          <button class="tlac" type="button" id="spusti"><svg viewBox="0 0 15 17" aria-hidden="true"><path d="M0 0l15 8.5L0 17z"/></svg>Spustiť prehliadku</button>
+        </div>
+        <div class="kde"><h2><span class="napis"></span></h2><ol id="miesta"></ol></div>
+        <div class="zaver"><h2>Kam vyrazíte?</h2><a class="tlac" href="#cennik">Vybrať karavan</a></div>
+      </div>
+      <div class="model"><b></b><p class="od"></p><span></span><button type="button" id="udaje">Údaje a cena</button></div>
+    </div>
+    <ol class="fotky" id="fotky"></ol>
+    <ul class="pas" id="pas" aria-label="Vyberte karavan"></ul>
+  </section>
+</div>
+
+<main>
+<section class="ponuka" id="cennik"><div class="sirka">
+  <h2>Vyberte si karavan na svoje dni</h2>
+  <div class="volby">
+    <fieldset class="sezony" aria-label="Sezóna">
+      <label><input type="radio" name="s" value="0" checked><span><b>Leto</b><small>26. 6. – 30. 8.</small></span></label>
+      <label><input type="radio" name="s" value="1"><span><b>Jar a jeseň</b><small>30. 4. – 25. 6., 31. 8. – 27. 9.</small></span></label>
+      <label><input type="radio" name="s" value="2"><span><b>Zima</b><small>28. 9. – 29. 4.</small></span></label>
+    </fieldset>
+    <div class="dni"><button type="button" data-d="-1" aria-label="O deň menej">−</button><output aria-live="polite"></output><button type="button" data-d="1" aria-label="O deň viac">+</button></div>
+    <label class="balik"><input type="checkbox" id="vsetko">Riad, stôl, stoličky a gril za 70 €</label>
+  </div>
+  <p class="pozn">Kliknite na karavan. Prejdete sa ním a uvidíte jeho údaje.</p>
+  <ul class="auta" id="auta"></ul>
+  <p class="pozn">V cene je už započítaný servisný poplatok 80 €: plná plynová fľaša, poistenie pre celú Európu, chémia do WC, káble s redukciami a držiak na 4 bicykle. Najkratší prenájom sú 3 dni.</p>
+</div></section>
+
+<section class="podmienky" id="podmienky"><div class="sirka">
+  <h2>Čo treba vedieť vopred</h2>
+  <dl>
+    <div><dt>Zľava 8 % do 31. januára</dt><dd>Platí na letnú sezónu. Pri objednaní do 28. februára je zľava 5 %.</dd></div>
+    <div><dt>Vodič od 25 rokov</dt><dd>Stačí vodičský preukaz skupiny B, držaný dlhšie ako 2 roky.</dd></div>
+    <div><dt>Záloha 50 %</dt><dd>Termín je váš po zaplatení polovice nájmu. Pri zrušení objednávky sa záloha nevracia.</dd></div>
+    <div><dt>Kaucia 1 000 €</dt><dd>Ak karavan vrátite včas a bez poškodenia, dostanete ju späť celú. Pre občanov iných štátov je vyššia.</dd></div>
+    <div><dt>400 km na deň</dt><dd>Platí pri prenájme do 5 dní, najviac 5 000 km na jeden prenájom. Každý ďalší kilometer stojí 0,20 €.</dd></div>
+    <div><dt>Celá Európska únia</dt><dd>V krajinách EÚ jazdíte voľne. Cesta mimo EÚ je možná len po dohode.</dd></div>
+  </dl>
+</div></section>
+
+<section class="poukaz" id="poukaz"><div class="sirka">
+  <div><h2>Darujte cestu karavanom</h2><p>Darčekový poukaz na prenájom je prenosný. Komu ho dáte, ten si vyberie karavan aj termín.</p><a class="tlac" href="tel:+421949020025">Objednať na 0949 02 00 25</a></div>
+  <div class="kraje" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas></div>
+</div></section>
+
+<section class="kontakt" id="kontakt"><div class="sirka">
+  <h2>Zavolajte a termín overíme</h2>
+  <a class="cislo" href="tel:+421949020025">0949 02 00 25</a>
+  <svg class="logo velke" viewBox="-2 0 909 129" fill="currentColor" aria-hidden="true"><use href="#logo"/></svg>
+  <address>Mgr. Peter Záchenský<br>Muškátová 11, 974 01 Banská Bystrica</address>
+  <small>Návrh novej stránky. Ceny a podmienky sú z karavanybb.sk zo 17. 12. 2026. Fotky áut zvonku sú upravené na jednotný vzhľad, skutočné auto sa môže v detailoch líšiť.</small>
+</div><div class="kfoto"><div><img src="img/p/kontakt-0.webp" alt="Tri karavany požičovne zaparkované pod lesom" width="1280" height="960" loading="lazy"><img src="img/p/kontakt-1.webp" alt="Karavan s nápisom karavanybb.sk na ceste v prírode" width="1280" height="960" loading="lazy"></div></div>
+</section>
+</main>
+
+<dialog class="detail scena" id="detail" aria-labelledby="d-nazov">
+  <div class="obraz"><canvas role="img"></canvas>
+    <div class="d-miesto"><button type="button" class="sip" data-k="-1" aria-label="Predošlá miestnosť"><svg viewBox="0 0 16 16"><path d="M11.5 1L4 8l7.5 7z"/></svg></button><button type="button" class="hraj"></button><button type="button" class="sip" data-k="1" aria-label="Ďalšia miestnosť"><svg viewBox="0 0 16 16"><path d="M4.5 1L12 8l-7.5 7z"/></svg></button></div></div>
+  <i class="rez"></i>
+  <ol class="pas" id="d-izby"></ol>
+  <div class="panel"><h2 id="d-nazov"></h2><p id="d-typ"></p><p class="od" id="d-od"></p><div class="d-cena"></div><dl class="udaje"></dl><p class="d-pozn"></p><a class="tlac volaj" href="tel:+421949020025">Zavolať 0949 02 00 25</a><div class="d-plan"><img alt="Pôdorys karavanu"></div></div>
+  <button class="zavri" type="button">Zavrieť<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
+</dialog>
+
+<script>
+'use strict';
+// ---------------------------------------------------------------- údaje
+// názvy miestností v poradí súborov img/p/<sada>-<n>.webp (priprav_prehliadky.py)
+const SADY={
+ siena:['Obývačka','Alkovňa','Pohľad dozadu','Kuchyňa','Chladnička a kúpeľňa','Spálňa vzadu','Garáž'],
+ roller:['Jedáleň','Stôl a kabína','Pohľad dozadu','Kuchyňa','Kúpeľňa','Postele vzadu a garáž','Miesto vodiča'],
+ carado:['Jedáleň','Kuchyňa','Varič a drez','Chladnička','Kúpeľňa','Spúšťacia posteľ','Zadná posteľ','Garáž'],
+ xgo69:['Jedáleň','Pohľad dozadu','Obývačka','Kuchyňa','Toaleta','Sprcha','Spálňa','Garáž a nosič bicyklov'],
+ hb:['Jedáleň','Stôl a kabína','Alkovňa','Chladnička a šatník','Kúpeľňa','Postele vzadu','Garáž'],
+ vb:['Dva stoly','Pohľad dozadu','Obývačka','Kuchyňa a chladnička','Kúpeľňa a poschodové postele','Skrinky'],
+ lmc:['Obývačka a kuchyňa','Stôl','Alkovňa','Kúpeľňa','Garáž'],
+ boxer:['Vchod','Pohľad dozadu','Kuchyňa','Chladnička a kúpeľňa','Zadná posteľ'],
+ a70:['Pohľad dopredu','Stôl','Kuchyňa','Varič a chladnička','Kúpeľňa','Alkovňa','Zadná posteľ'],
+ a68:['Varič a stôl','Pohľad dozadu','Postele vzadu','Kúpeľňa','Alkovňa'],
+ xgo95:['Stôl','Obývačka','Pohľad dopredu','Sprcha a spúšťacia posteľ','Spálňa','Garáž'],
+ ahorn:['Stôl','Kabína','Kuchyňa','Kúpeľňa','Spálňa'],
+ rimor35:['Jedáleň','Obývačka','Pohľad dozadu','Alkovňa','Kuchyňa','Kúpeľňa','Rebrík k posteli','Zadná posteľ','Garáž']
+};
+const BEZ_PLANU=['xgo69','boxer'];
+const subor=(k,n)=>'p/'+k+'-'+n+'.webp';
+/*AUTA*/const AUTA=[ // s krátky názov, a auto na úvode [súbor, x a y dverí, smer jazdy alebo 0 = fotka], n názov, t typ, c [leto, jar/jeseň, zima], v náhľad, f sada fotiek, u údaje, p poznámka
+ {s:'Roller Team A-9400',a:['roller',0.332,0.564,1],n:'Roller Team A-9400, 2026',t:'6 miest, 8 lôžok, automat',c:[180,159,0],v:1,f:'roller',m:0,u:[["Miesta", "6 na jazdu, 8 na spanie"], ["Motor", "Ford 165 PS, automat"], ["Postele", "alkovňa, vzadu dve nad sebou, rozkladací stôl"]],p:"Fotky sú spoločné pre Roller Team A-9000, A-9300 a A-9400. Rozmery ešte doplní majiteľ."},
+ {s:'Roller Team A-9300',a:['roller',0.332,0.564,1],n:'Roller Team A-9300, 2026',t:'6 miest, 8 lôžok, automat',c:[180,159,0],v:1,f:'roller',m:0,u:[["Miesta", "6 na jazdu, 8 na spanie"], ["Motor", "Ford 165 PS, automat"], ["Postele", "alkovňa, vzadu dve nad sebou, rozkladací stôl"]],p:"Fotky sú spoločné pre Roller Team A-9000, A-9300 a A-9400. Rozmery ešte doplní majiteľ."},
+ {s:'Carado T334 S',a:['carado',0.334,0.45,1],n:'Fiat Carado T334 S, 2026',t:'5 miest, polointegrál',c:[175,145,0],v:2,f:'carado',m:0,u:[["Miesta", "5 na jazdu"], ["Postele", "spúšťacia vpredu, pevná dvojposteľ vzadu cez šírku auta"]],p:"Rozmery ešte doplní majiteľ."},
+ {s:'Roller Team A-9000',a:['roller',0.332,0.564,1],n:'Roller Team A-9000, 2025',t:'6 miest, 8 lôžok, automat',c:[175,155,0],v:1,f:'roller',m:0,u:[["Miesta", "6 na jazdu, 8 na spanie"], ["Motor", "Ford 165 PS, automat"], ["Postele", "alkovňa, vzadu dve nad sebou, rozkladací stôl"]],p:"Fotky sú spoločné pre Roller Team A-9000, A-9300 a A-9400. Rozmery ešte doplní majiteľ."},
+ {s:'XGO 69G',a:['xgo69',0.332,0.557,1],n:'Fiat Ducato Rimor XGO 69G, 2025',t:'5 miest, alkovňa',c:[165,145,135],v:13,f:'xgo69',m:1,u:[["Miesta", "5 na jazdu, 5 na spanie"], ["Rozmery", "7,16 × 2,34 m, výška 3,05 m"], ["Postele", "alkovňa 140 × 220 cm, vzadu 140 × 190 cm prístupná z oboch strán, stôl sa rozloží na 110 × 220 cm"], ["Voda", "čistá 85 l, odpadová 100 l"], ["Chladnička", "141 l"], ["Kúrenie", "plynové Combi 4"], ["Hmotnosť", "do 3 500 kg, stačí vodičák skupiny B"]],p:"Rozmery, postele a nádrže sú z katalógu výrobcu, konkrétne auto sa môže mierne líšiť."},
+ {s:'Forster A699 HB',a:['hb',0.32,0.543,1],n:'Peugeot Forster A699 HB, 2024',t:'6 miest, 8 lôžok, alkovňa',c:[165,140,130],v:12,f:'hb',m:0,u:[["Miesta", "6 na jazdu, 8 na spanie"], ["Rozmery", "6,99 × 2,35 m, výška 3,20 m"], ["Postele", "alkovňa 160 × 209 cm, vzadu dve široké nad sebou, stôl sa rozloží na 121 × 180 cm"], ["Kúrenie", "Truma Combi 4"], ["Hmotnosť", "do 3 500 kg, stačí vodičák skupiny B"]],p:"Rozmery, postele a nádrže sú z katalógu výrobcu, konkrétne auto sa môže mierne líšiť."},
+ {s:'Forster 699 VB',a:['vb',0.086,0.553,1],n:'Fiat Forster 699 VB, 2024',t:'7 miest, 7 lôžok, 2 stoly',c:[160,140,125],v:11,f:'vb',m:0,u:[["Miesta", "7 na jazdu, 7 na spanie"], ["Rozmery", "6,99 × 2,35 m, výška 3,20 m"], ["Postele", "alkovňa 160 × 209 cm, vzadu dve nad sebou 212 × 87 a 212 × 83 cm, rozložia sa aj oba stoly"], ["Voda", "čistá 100 l, odpadová 100 l"], ["Chladnička", "137 l"], ["Kúrenie", "Truma Combi 4"], ["Hmotnosť", "do 3 500 kg, stačí vodičák skupiny B"]],p:"Rozmery, postele a nádrže sú z katalógu výrobcu, konkrétne auto sa môže mierne líšiť."},
+ {s:'LMC A690',a:['lmc',0.379,0.563,1],n:'LMC A690, 2024',t:'6 miest, alkovňa',c:[160,140,125],v:10,f:'lmc',m:0,u:[["Miesta", "6 na jazdu, 6 na spanie"], ["Rozmery", "6,99 × 2,32 m, výška 3,05 m"], ["Postele", "alkovňa 140 × 213 cm, vzadu 120 × 208 cm, stôl sa rozloží na 143 × 184 cm"], ["Chladnička", "131 l"], ["Kúrenie", "naftové Truma Combi 4"], ["Hmotnosť", "do 3 500 kg, stačí vodičák skupiny B"]],p:"Rozmery, postele a nádrže sú z katalógu výrobcu, konkrétne auto sa môže mierne líšiť."},
+ {s:'Boxer Rimor 35 G',a:['boxer',0.243,0.553,1],n:'Peugeot Boxer Rimor 35 G, 2024',t:'6 miest, alkovňa',c:[160,140,125],v:9,f:'boxer',m:1,u:[["Miesta", "6 na jazdu, 6 na spanie"], ["Rozmery", "6,99 × 2,34 m, výška 3,05 m"], ["Postele", "alkovňa 140 × 220 cm, vzadu 136 × 220 cm, stôl sa rozloží na 129 × 189 cm"], ["Voda", "čistá 85 l, odpadová 100 l"], ["Kúrenie", "plynové Combi 4"], ["Hmotnosť", "do 3 500 kg, stačí vodičák skupiny B"]],p:"Rozmery, postele a nádrže sú z katalógu výrobcu, konkrétne auto sa môže mierne líšiť. Fotku obývačky majiteľ zatiaľ nemá."},
+ {s:'Rimor 35 G, 2024',a:['rimor24',0.38,0.571,1],n:'Fiat Ducato Rimor 35 G, 2024',t:'6 miest, alkovňa',c:[160,140,125],v:8,f:'rimor35',m:1,u:[["Miesta", "6 na jazdu, 6 na spanie"], ["Rozmery", "6,99 × 2,34 m, výška 3,05 m"], ["Postele", "alkovňa 140 × 220 cm, vzadu 136 × 220 cm, stôl sa rozloží na 129 × 189 cm"], ["Voda", "čistá 85 l, odpadová 100 l"], ["Kúrenie", "plynové Combi 4"], ["Hmotnosť", "do 3 500 kg, stačí vodičák skupiny B"]],p:"Rozmery, postele a nádrže sú z katalógu výrobcu, konkrétne auto sa môže mierne líšiť. Fotky sú spoločné s modelom 2022."},
+ {s:'Sunlight A70',a:['a70',0.355,0.483,1],n:'Fiat Sunlight A70, 2024',t:'6 miest, alkovňa',c:[160,140,125],v:7,f:'a70',m:0,u:[["Miesta", "6 na jazdu, 6 na spanie"], ["Rozmery", "7,26 × 2,32 m, výška 3,14 m"], ["Postele", "alkovňa 160 × 210 cm, vzadu 150 × 210 cm, stôl sa rozloží na 100 × 185 cm"], ["Voda", "čistá 122 l, odpadová 92 l"], ["Chladnička", "156 l"], ["Kúrenie", "Truma Combi 6"], ["Hmotnosť", "do 3 500 kg, stačí vodičák skupiny B"]],p:"Rozmery, postele a nádrže sú z katalógu výrobcu, konkrétne auto sa môže mierne líšiť."},
+ {s:'Giottiline Siena',a:['siena',0.289,0.517,1],n:'Giottiline Siena 440, 2022',t:'6 miest, alkovňa',c:[155,125,105],v:6,f:'siena',m:0,u:[["Miesta", "6 na jazdu, 6 na spanie"], ["Motor", "140 PS"], ["Rozmery", "6,99 × 2,32 m, výška 3,20 m"], ["Postele", "alkovňa 153 × 213 cm, vzadu 136 × 220 cm, stôl sa rozloží na 130 × 188 cm"], ["Voda", "čistá 100 l, odpadová 100 l"], ["Chladnička", "150 l"], ["Kúrenie", "Truma Combi 4"], ["Hmotnosť", "do 3 500 kg, stačí vodičák skupiny B"]],p:"Rozmery, postele a nádrže sú z katalógu výrobcu, konkrétne auto sa môže mierne líšiť."},
+ {s:'Sunlight A68',a:['a68',0.341,0.478,1],n:'Fiat Sunlight A68, 2022',t:'6 miest, alkovňa',c:[149,125,105],v:5,f:'a68',m:1,u:[["Miesta", "6 na jazdu, 6 na spanie"], ["Rozmery", "6,61 × 2,32 m, výška 3,14 m"], ["Postele", "alkovňa 160 × 210 cm, vzadu dve nad sebou 85 × 210 a 80 × 205 cm"], ["Voda", "čistá 122 l, odpadová 92 l"], ["Chladnička", "156 l"], ["Kúrenie", "plynové Combi 6"], ["Hmotnosť", "do 3 500 kg, stačí vodičák skupiny B"]],p:"Rozmery, postele a nádrže sú z katalógu výrobcu, konkrétne auto sa môže mierne líšiť."},
+ {s:'XGO 95 Plus',a:['xgo95',0.358,0.506,1],n:'Fiat XGO 95 Plus, 2022',t:'5 miest, polointegrál',c:[149,125,105],v:4,f:'xgo95',m:0,u:[["Miesta", "5 na jazdu, 5 na spanie"], ["Rozmery", "asi 7,4 × 2,34 m, výška 2,94 m"], ["Postele", "vzadu dve jednolôžka 80 × 197 a 75 × 204 cm, vpredu spúšťacia 122 × 200 cm"], ["Voda", "čistá 85 l, odpadová 100 l"], ["Kúrenie", "plynové Combi 4"], ["Hmotnosť", "do 3 500 kg, stačí vodičák skupiny B"]],p:"Rozmery, postele a nádrže sú z katalógu výrobcu, konkrétne auto sa môže mierne líšiť."},
+ {s:'Ahorn Canada',a:['ahorn',0.366,0.489,1],n:'Ahorn Canada 690 Plus, 2022',t:'4 miesta, polointegrál',c:[149,125,105],v:3,f:'ahorn',m:0,u:[["Miesta", "4 na jazdu"], ["Motor", "Renault Master 2,3 l"], ["Rozmery", "7,48 × 2,34 m, výška 2,96 m"], ["Postele", "vzadu dve jednolôžka, dajú sa spojiť"], ["Voda", "čistá 85 l, odpadová 120 l"], ["Hmotnosť", "do 3 500 kg, stačí vodičák skupiny B"]],p:"Rozmery, postele a nádrže sú z katalógu výrobcu, konkrétne auto sa môže mierne líšiť."},
+ {s:'Rimor 35 G, 2022',a:['rimor22',0.306,0.571,1],n:'Fiat Ducato Rimor 35 G, 2022',t:'6 miest, alkovňa',c:[130,105,95],v:0,f:'rimor35',m:0,u:[["Miesta", "6 na jazdu, 6 na spanie"], ["Rozmery", "6,99 × 2,34 m, výška 3,05 m"], ["Postele", "alkovňa 140 × 220 cm, vzadu 136 × 220 cm, stôl sa rozloží na 129 × 189 cm"], ["Voda", "čistá 85 l, odpadová 100 l"], ["Kúrenie", "plynové Combi 4"], ["Hmotnosť", "do 3 500 kg, stačí vodičák skupiny B"]],p:"Rozmery, postele a nádrže sú z katalógu výrobcu, konkrétne auto sa môže mierne líšiť."}
+];/*KONIEC*/
+const SRC=k=>window.OBR&&OBR[k]||'img/'+k;
+const $=(s,e=document)=>e.querySelector(s);
+
+// ---------------------------------------------------------------- cenník
+{
+  let dni=7,sez=0,bal=false; const ul=$('#auta'),out=$('.dni output');
+  const eur=n=>n.toLocaleString('sk-SK')+' €';
+  ul.innerHTML=AUTA.map((a,i)=>`<li><img class="von" src="${SRC('v'+a.v+'.webp')}" alt="" loading="lazy" width="180" height="106"><div class="dnu"><img src="${SRC(subor(a.f,a.m))}" alt="" loading="lazy" width="132" height="88"><svg viewBox="0 0 15 17" aria-hidden="true"><path d="M0 0l15 8.5L0 17z"/></svg></div><div><h3><button type="button" aria-haspopup="dialog" data-i="${i}">${a.n}</button></h3><p>${a.t}</p></div><div class="cena"></div></li>`).join('');
+  const suma=a=>a.c[sez]?`<b>${eur(a.c[sez]*dni+80+(bal?70:0))}</b>`:'';
+  window.cenaAuta=a=>{const o=['v lete','na jar a na jeseň','v zime'][sez];
+    return a.c[sez]?`${suma(a)}<span>${dni} ${dni<5?'dni':'dní'} ${o}, ${a.c[sez]} € na deň a servis 80 €${bal?', výbava 70 €':''}</span>`:'<b>Cena po telefóne</b><span>Na zimu majiteľ cenu neuvádza</span>'};
+  const kresli=()=>{
+    out.textContent=dni+(dni<5?' dni':' dní');
+    [...ul.children].forEach((li,i)=>{const c=AUTA[i].c[sez];li.classList.toggle('nie',!c);
+      li.lastChild.innerHTML=c?`<b>${c} €<i>na deň</i></b><small>spolu ${suma(AUTA[i]).slice(3,-4)} za ${dni} ${dni<5?'dni':'dní'}</small>`:'<small>Na zimu cena po telefóne</small>'});
+  };
+  document.querySelectorAll('.sezony input').forEach(i=>i.onchange=()=>{sez=+i.value;kresli()});
+  document.querySelectorAll('.dni button').forEach(b=>b.onclick=()=>{dni=Math.min(60,Math.max(3,dni+ +b.dataset.d));kresli()});
+  $('#vsetko').onchange=e=>{bal=e.target.checked;kresli()}; kresli();
+}
+// najnižšia denná cena z troch sezón; krajina na pozadí sa strieda: 0 hory, 1 mesto, 2 more
+const odEur=a=>Math.min(...a.c.filter(Boolean)),odCeny=a=>`<i>od</i>${odEur(a)}\u00a0€<i>na deň</i>`,kraj=i=>(i+2)%3;
+const UVODNY=4; // karavan v prehliadke po otvorení stránky
+const POKOJ=document.body.classList.contains('pokoj');
+const med=(a,b,x)=>Math.min(b,Math.max(a,x)),lin=(a,b,t)=>a+(b-a)*t,lg=(a,b,t)=>a*Math.pow(b/a,t),usek=(a,b,x)=>med(0,1,(x-a)/(b-a));
+const hl=t=>t*t*(3-2*t),prud=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+// ---------------------------------------------------------------- plátno: miestnosti, príjazd, presuny (spoločné pre úvod aj detail)
+const OBRAZKY={};
+const obrazok=k=>OBRAZKY[k]||(OBRAZKY[k]=Object.assign(new Image(),{decoding:'async',src:SRC(k)}));
+const ok=i=>i&&i.complete&&i.naturalWidth;
+// fotky aktuálneho karavanu sú vopred rozbalené (ImageBitmap) aj s rozmazanou verziou, aby sa pri pohybe nič nerátalo; ostatné sa uvoľnia
+const PLATNA=[],zdroj=i=>i.bm||i,neskor=self.requestIdleCallback?f=>requestIdleCallback(f,{timeout:900}):f=>setTimeout(f,60);
+const rozbal=i=>i.bm||!self.createImageBitmap?Promise.resolve():i.ide||(i.ide=i.decode().then(()=>createImageBitmap(i)).then(b=>{if(i.drz)i.bm=b;else b.close()},()=>{}).then(()=>{i.ide=null}));
+const uvolni=()=>{const d=new Set(PLATNA.flatMap(p=>p.auto?[p.auto,...p.izby]:[]));for(const i of Object.values(OBRAZKY)){i.drz=d.has(i);if(!i.drz){if(i.bm)i.bm.close();i.bm=i.sm=i.nc=i.kol=null}}};
+const HVIEZDY=Array.from({length:80},(_,i)=>[Math.abs(Math.sin(i*127.1)*43758.5)%1,(Math.abs(Math.sin(i*311.7)*24634.6)%1)*.55,(i*7%5)/5]);
+const mix=(a,b,t)=>{const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const A=p(a),B=p(b);return'rgb('+A.map((c,i)=>Math.round(lin(c,B[i],t))).join()+')'};
+
+// ---------------------------------------------------------------- tri krajiny v štýle ich poukazu; plochy v súradniciach 1600 × 700, dolný okraj je obzor
+const KRAJE=(()=>{
+  const body=b=>{const p=new Path2D();b.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]));p.closePath();return p},spolu=l=>{const p=new Path2D();l.forEach(q=>p.addPath(q));return p};
+  const kruh=(x,y,r)=>{const p=new Path2D();p.arc(x,y,r,0,7);return p},obd=(x,y,w,h)=>{const p=new Path2D();p.rect(x,y,w,h);return p};
+  const mrak=(x,y,r)=>spolu([kruh(x,y-r*.35,r*.75),kruh(x-r*.95,y,r*.5),kruh(x+r*.9,y,r*.55),(()=>{const p=new Path2D();p.roundRect(x-r*1.45,y-r*.05,r*2.95,r*.6,r*.3);return p})()]);
+  const strom=(x,y,h)=>{const t=h*.05,l=[obd(x-t/2,y-h*.94,t,h*.94)];for(let k=0;k<4;k++){const v=y-h+k*h*.2,w=h*(.13+k*.045),d=w*.95,o=h*.095;l.push(body([[x,v],[x+w,v+d],[x+w,v+d+o],[x,v+o],[x-w,v+d+o],[x-w,v+d]]))}return spolu(l)};
+  const palma=(x,y,h,n)=>{const X=x+n*h*.22,Y=y-h,l=[(()=>{const p=new Path2D();p.moveTo(x-h*.035,y);p.quadraticCurveTo(x+n*h*.02,y-h*.5,X-h*.015,Y);p.lineTo(X+h*.015,Y);p.quadraticCurveTo(x+n*h*.09+h*.03,y-h*.5,x+h*.045,y);p.closePath();return p})()];
+    for(const[u,r]of[[-2.95,.5],[-2.35,.5],[-1.75,.4],[-1.15,.44],[-.55,.5],[.05,.5]]){const c=Math.cos(u),q=Math.sin(u),R=h*r,ex=X+c*R,ey=Y+q*R*.62+h*.17,mx=X+c*R*.55,my=Y+q*R-h*.06,p=new Path2D();p.moveTo(X,Y);p.quadraticCurveTo(mx,my-h*.05,ex,ey);p.quadraticCurveTo(mx,my+h*.1,X,Y);p.closePath();l.push(p)}return spolu(l)};
+  const L=(p,den,noc,f)=>({p,den,noc,f}),C='#0b0b0b';
+  // hory
+  const hory=body([[-900,700],[-900,470],[-640,300],[-420,470],[-160,330],[40,450],[300,205],[560,470],[760,400],[900,480],[1210,58],[1500,470],[1640,350],[1860,500],[2140,290],[2500,520],[2500,700]]),
+    snehy=spolu([body([[1210,58],[1278,155],[1250,142],[1228,184],[1204,148],[1176,186],[1158,142],[1136,158]]),body([[300,205],[345,252],[326,248],[308,276],[290,246],[268,258],[258,244]])]),
+    stromy=spolu([[-560,520,120],[-300,560,130],[-60,520,110],[90,560,130],[190,440,90],[250,560,120],[345,430,86],[420,540,120],[520,600,110],[640,560,90],[860,600,110],[1010,520,110],[1085,420,86],[1150,560,130],[1230,370,80],[1310,470,104],[1385,580,130],[1470,600,120],[1600,540,120],[1750,590,110],[2000,560,130]].map(t=>strom(...t)));
+  const kopec=(()=>{const p=new Path2D();p.moveTo(-900,702);p.bezierCurveTo(-500,560,-200,570,120,648);p.bezierCurveTo(420,720,700,690,900,660);p.bezierCurveTo(1200,600,1500,590,1700,640);p.bezierCurveTo(2000,700,2300,660,2500,702);p.closePath();return p})();
+  // mesto
+  const D=[[-700,130,260],[-560,90,380],[-450,140,200],[-290,100,330],[-170,120,240],[-30,110,300],[90,150,190],[250,100,350],[360,120,255],[490,90,430],[590,130,330],[730,100,460],[840,120,380],[970,90,300],[1070,140,170],[1220,96,290],[1326,130,95],[1466,110,230],[1586,150,150],[1750,100,310],[1860,130,220],[2000,120,340],[2130,150,260],[2300,120,380]];
+  const domy=spolu(D.flatMap(([x,w,y],i)=>[body([[x,702],[x,y+(i%3===1?w*.28:0)],[x+w,y+(i%3===2?w*.22:0)],[x+w,702]]),...(i%4===2||i===16?[obd(x+w*.46,y-86,w*.07,90),obd(x+w*.34,y-26,w*.3,28)]:[])]));
+  const okna=q=>spolu(D.flatMap(([x,w,y],i)=>{const l=[],n=Math.max(2,Math.round(w/34)),c=(w-20)/n;for(let r=y+44;r<690;r+=30)for(let k=0;k<n;k++)if(((i*7+k*5+Math.round(r/30)*3)%11<3)===q)l.push(obd(x+12+k*c,r,c-9,15));return l}));
+  const koleso=(()=>{const x=250,y=235,l=[];const k=(r,h)=>{const p=new Path2D();p.arc(x,y,r,0,7);p.arc(x,y,r-h,0,7,true);p.closePath();return p};l.push(k(150,13),k(72,9),kruh(x,y,20));
+    for(let i=0;i<12;i++){const u=i*Math.PI/6,c=Math.cos(u),q=Math.sin(u),t=3.5;l.push(body([[x-q*t,y+c*t],[x+c*148-q*t,y+q*148+c*t],[x+c*148+q*t,y+q*148-c*t],[x+q*t,y-c*t]]));const a=x+c*160,b=y+q*160;l.push(body([[a-c*13-q*17,b-q*13+c*17],[a+c*13-q*17,b+q*13+c*17],[a+c*13+q*17,b+q*13-c*17],[a-c*13+q*17,b-q*13-c*17]]))}return spolu(l)})();
+  const mesiac=(x,y,r)=>{const p=new Path2D();p.arc(x,y,r,-1.95,1.95);p.arc(x-r*.62,y,r*.94,1.42,-1.42,true);p.closePath();return p};
+  // more
+  const duna=(()=>{const p=new Path2D();p.moveTo(-900,702);p.lineTo(-900,470);p.bezierCurveTo(-500,400,-250,420,60,500);p.bezierCurveTo(400,590,620,560,850,470);p.bezierCurveTo(1100,370,1350,350,1600,420);p.bezierCurveTo(1900,500,2200,430,2500,470);p.lineTo(2500,702);p.closePath();return p})();
+  const palmy=spolu([palma(1340,395,300,1),palma(1500,410,210,-1),palma(60,515,230,-1),palma(150,540,160,1),palma(-420,440,250,1),palma(2050,470,260,-1)]);
+  const vlny=(()=>{const p=new Path2D();p.moveTo(-900,702);p.lineTo(-900,668);for(let x=-900;x<2500;x+=130){p.bezierCurveTo(x+30,672,x+52,612,x+92,612);p.bezierCurveTo(x+122,612,x+126,642,x+100,642);p.bezierCurveTo(x+92,668,x+112,670,x+130,668)}p.lineTo(2500,702);p.closePath();return p})();
+  const slnecnik=(x,y,r)=>{const l=[[],[]];for(let i=0;i<6;i++){const u=Math.PI+i*Math.PI/6,v=u+Math.PI/6,p=new Path2D();p.moveTo(x,y-r*.95);p.lineTo(x+Math.cos(u)*r,y+Math.abs(Math.cos(u))*r*.08);p.lineTo(x+Math.cos(v)*r,y+Math.abs(Math.cos(v))*r*.08);p.closePath();l[i%2].push(p)}return l.map(spolu)};
+  const[s1,s2]=slnecnik(420,520,105);
+  return[
+    {den:'#a7cf0e',noc:'#2a360a',zem:['#a7cf0e','#2a360a'],v:[L(spolu([mrak(230,110,62),mrak(800,78,50),mrak(1480,190,58),mrak(-350,150,60)]),'#ffffff','#55634a',.03),L(hory,C,'#080a04',.06),L(snehy,'#ffffff','#8c9484',.06),L(stromy,'#a7cf0e','#2a360a',.06),L(kopec,'#a7cf0e','#2a360a',.12)]},
+    {den:'#ee6e3f',noc:'#4d2012',zem:['#ee6e3f','#4d2012'],v:[L(koleso,'#ffffff','#b98f80',.03),L(mesiac(1385,-12+75,52),C,'#ffffff',.03),L(domy,C,'#0b0706',.07),L(okna(false),'#ee6e3f','#4d2012',.07),L(okna(true),'#ffffff','#ffd88a',.07)]},
+    {den:'#69c0ee',noc:'#143449',zem:['#69c0ee','#143449'],v:[L(kruh(300,170,128),'#ffffff','#dfe6ea',.03),L(mrak(930,95,46),'#ffffff','#4c6675',.04),L(palmy,C,'#04080b',.07),L(duna,C,'#04080b',.07),L(s1,'#ffffff','#6d7d86',.07),L(s2,'#69c0ee','#2d5e7c',.07),L(obd(417,520,6,92),'#69c0ee','#2d5e7c',.07),L(vlny,'#69c0ee','#143449',.12)]}]})();
+function kresliKraj(g,n,W,zem,noc,posun,stred=800){
+  const K=KRAJE[n],s=Math.max(zem/700,W/1750);g.fillStyle=mix(K.den,K.noc,noc);g.fillRect(-W,-zem*2,W*3,zem*3+3);
+  if(noc>0){g.fillStyle='#fff';for(const h of HVIEZDY){g.globalAlpha=noc*(.3+.6*h[2]);const r=1+h[2]*1.2;g.fillRect(h[0]*W,h[1]*zem*1.2,r,r)}g.globalAlpha=1}
+  for(const v of K.v){g.save();g.translate(W/2-stred*s-posun*v.f,zem-700*s);g.scale(s,s);g.fillStyle=mix(v.den,v.noc,noc);g.fill(v.p);g.restore()}
+}
+
+// kolesá v pixeloch fotky auta: disk zadný a predný [stred x, y, polomer x, y], dotyk zadného a predného kolesa so zemou, vzdialené predné koleso (pri fotke spredu-zboku)
+const KOLESA={
+  roller:[[222.6,560.1,20.0,39.5],[697.7,606.9,34.3,49.2],[237.3,619.8],[716.7,682.8],[979.8,652.9]],
+  siena:[[193.6,577.9,20.6,42.0],[667.2,624.0,36.0,54.2],[212.6,645.0],[685.4,711.2],[982.8,672.4]],
+  rimor22:[[162.8,548.8,23.3,39.6],[738.1,601.4,44.5,52.2],[177.1,610.4],[751.6,686.3],[940.9,639.8]],
+  vb:[[174.5,611.4,19.5,39.8],[698.6,691.0,47.1,59.7],[188.5,674.5],[714.3,787.8],[974.6,719.5]],
+  lmc:[[167.0,576.0,21.8,40.6],[724.9,646.0,46.7,55.9],[183.3,638.2],[741.2,736.8],[980.4,675.7]],
+  boxer:[[137.8,639.4,20.4,43.0],[628.8,733.6,42.6,61.7],[156.1,706.1],[646.7,832.1],[964.3,763.8]],
+  hb:[[191.8,549.8,17.8,42.2],[690.6,595.1,35.0,52.5],[212.3,614.8],[705.7,680.3],[992.6,650.8]],
+  carado:[[189.7,495.6,21.8,42.5],[658.8,548.8,32.7,52.8],[207.7,562.7],[673.1,636.3],[998.6,603.6]],
+  a70:[[182.8,577.3,20.2,41.6],[653.3,645.3,33.3,53.1],[200.4,643.8],[668.4,732.5],[997.0,699.3]],
+  a68:[[180.8,614.4,19.6,47.7],[623.5,665.0,29.4,56.2],[197.9,689.1],[640.0,757.7],[1009.1,730.1]],
+  xgo69:[[210.1,528.7,20.9,37.9],[705.2,574.9,32.4,47.4],[221.1,585.9],[719.4,648.3],[988.7,611.2]],
+  rimor24:[[225.9,552.0,26.9,40.1],[757.2,590.5,39.7,49.7],[237.5,614.6],[770.2,671.6],[986.9,630.6]],
+  ahorn:[[217.8,508.2,26.1,39.2],[783.2,536.9,34.1,48.3],[230.5,569.4],[796.7,614.5],[1006.6,586.8]],
+  xgo95:[[211.3,453.7,20.8,39.4],[728.2,488.9,30.1,46.7],[223.1,515.6],[742.6,564.3],[990.4,541.1]]};
+
+function Platno(platno){
+  const g=platno.getContext('2d',{alpha:false});let W=0,H=0,D=1,a=null;
+  const P={treba:true,kraj:0};let poradie=0;PLATNA.push(P);
+  P.nastav=x=>{a=x;P.kraj=kraj(AUTA.indexOf(x));P.n=SADY[x.f].length;P.auto=obrazok('p/auto-'+x.a[0]+'.webp');P.izby=SADY[x.f].map((_,i)=>obrazok(subor(x.f,i)));
+    [P.auto,...P.izby].forEach(i=>{if(!ok(i))i.addEventListener('load',()=>{P.treba=true},{once:true})});P.treba=true;uvolni();
+    const moje=++poradie,praca=[()=>rozbal(P.auto),()=>nocne(P.auto),()=>disky(P.auto),...P.izby.flatMap((i,k)=>[()=>rozbal(i),...new Set([P.typ(k),k?P.typ(k-1):'z',...(k===P.n-1?['z']:[])])].map(x=>typeof x==='function'?x:()=>smuha(i,x)))];
+    (async()=>{for(const p of praca){await new Promise(neskor);if(moje!==poradie)return;try{await p()}catch(e){}}})()};
+  P.hotove=()=>Promise.all([P.auto,...P.izby].map(i=>i.decode()));
+  P.rozmer=()=>{const w=platno.clientWidth,h=platno.clientHeight,d=Math.min(devicePixelRatio||1,2,Math.sqrt(4.2e6/(w*h||1)));if(w===W&&h===H&&d===D)return;W=w;H=h;D=d;platno.width=Math.round(W*D);platno.height=Math.round(H*D);P.treba=true};
+  P.zaciatok=()=>{g.setTransform(D,0,0,D,0,0);g.globalAlpha=1;g.imageSmoothingQuality='medium'};
+  const orez=()=>{g.beginPath();g.rect(0,0,W,H);g.clip()};
+  // šmuha pohybu: malá kópia fotky postupne posúvaná cez seba (funguje aj bez ctx.filter v Safari)
+  const smuha=(im,smer)=>{
+    im.sm=im.sm||{};if(im.sm[smer])return im.sm[smer];
+    const w=300,h=Math.round(300*im.naturalHeight/im.naturalWidth),c=document.createElement('canvas'),p=document.createElement('canvas');c.width=p.width=w;c.height=p.height=h;
+    const x=c.getContext('2d'),y=p.getContext('2d');x.drawImage(zdroj(im),0,0,w,h);
+    for(const k of[3,6,12,24]){y.drawImage(c,0,0);for(const z of[-1,1]){x.globalAlpha=z<0?.5:.34;if(smer==='z'){const m=1+(z+1)*k*.004;x.drawImage(p,w/2-w*m/2,h/2-h*m/2,w*m,h*m)}else x.drawImage(p,smer==='x'?z*k:0,smer==='y'?z*k:0)}}
+    return im.sm[smer]=c};
+  // celá fotka cez obraz; l = pomalý posun počas zastavenia, bez približovania
+  P.izba=(i,l,z=1,smer='x',sila=0,alfa=1)=>{
+    const im=P.izby[i];if(alfa>=1){g.fillStyle='#0b0b0b';g.fillRect(0,0,W,H)}if(!ok(im))return;
+    const n=im.naturalWidth,m=im.naturalHeight,s=Math.max(W/n,H/m)*lin(1,1.03,hl(l))*z,w=n*s,h=m*s,o=i%2?1-hl(l):hl(l);
+    const x=-(w-W)*(w>W*1.16*z?lin(.3,.7,o):.5),y=-(h-H)*.5,A=g.globalAlpha;
+    g.globalAlpha=A*alfa;g.drawImage(zdroj(im),x,y,w,h);if(sila>0){g.globalAlpha=A*alfa*sila;g.drawImage(smuha(im,smer),x,y,w,h)}g.globalAlpha=A};
+  const krajina=(noc,posun,zem,sk=0)=>{
+    const Z=KRAJE[P.kraj];kresliKraj(g,P.kraj,W,zem,noc,posun);
+    // krajnica a cesta: sklon podľa toho, ako na fotke stojí auto
+    const V=H-zem,X0=-W*.6,X1=W*1.6,c=(k,y0,f)=>zem+V*y0+sk*f*(k-W*.5),pas=(y0,f,y1,f1)=>{g.beginPath();g.moveTo(X0,c(X0,y0,f));g.lineTo(X1,c(X1,y0,f));g.lineTo(X1,c(X1,y1,f1));g.lineTo(X0,c(X0,y1,f1));g.fill()};
+    g.fillStyle=mix(Z.zem[0],Z.zem[1],noc);g.fillRect(X0,zem-1,X1-X0,H*3);
+    g.fillStyle=mix('#2c2c2c','#161616',noc);pas(.17,.18,8,.18);
+    g.fillStyle=mix('#ffffff','#7a7a7a',noc);pas(.215,.2,.235,.2);
+    g.fillStyle=mix('#ffffff','#8a8a8a',noc);const R=230,d=118,k=((posun%R)+R)%R,hr=Math.max(5,V*.035);for(let x=X0-k;x<X1;x+=R){const y=q=>zem+V*(W<700?.6:.9)+sk*.55*(q-W*.5);g.beginPath();g.moveTo(x,y(x));g.lineTo(x+d,y(x+d));g.lineTo(x+d-hr*.6,y(x+d)+hr);g.lineTo(x-hr*.6,y(x)+hr);g.fill()}};
+  // otáčanie diskov: kópia disku narovnaná do kruhu, kreslí sa späť v perspektíve; pri rýchlosti rozmazaná do strán
+  const disky=im=>im.kol||(im.kol=(KOLESA[a.a[0]]||[]).slice(0,2).map(([x,y,r,q])=>{const c=document.createElement('canvas'),n=c.width=c.height=Math.ceil(q*3),t=c.getContext('2d');t.drawImage(zdroj(im),x-r,y-q,2*r,2*q,0,0,n,n);
+    const o=t.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);o.addColorStop(.93,'#000');o.addColorStop(1,'rgba(0,0,0,0)');t.globalCompositeOperation='destination-in';t.fillStyle=o;t.fillRect(0,0,n,n);return{c,x,y,r,q}}));
+  let uhol=0;
+  const kolesa=(im,x,y,s,draha,noc)=>{const K=disky(im);if(!K.length)return;const u=draha/(K[1].q*1.5*s),d=med(-.55,.55,u-uhol);uhol=u;if(!draha)return;
+    const n=Math.abs(d)>.04?5:1,A=g.globalAlpha;for(const k of K){g.save();g.translate(x+k.x*s,y+k.y*s);g.scale(k.r*s,k.q*s);g.rotate(u);for(let i=0;i<n;i++){g.globalAlpha=A/(i+1);g.drawImage(k.c,-1,-1,2,2);g.rotate(-d/n)}
+      if(noc>0){g.globalAlpha=A*noc*.5;g.fillStyle='#08090e';g.beginPath();g.arc(0,0,.97,0,7);g.fill()}g.restore()}};
+  // mäkký tieň na ceste medzi skutočnými bodmi, kde sa kolesá dotýkajú zeme
+  const tien=(x,y,s,m)=>{const K=KOLESA[a.a[0]];if(!K)return;const[,,A,B,C]=K,b=(p,q)=>[x+p*s,y+q*s],ux=B[0]-A[0],uy=B[1]-A[1],v=C?[C[0]-B[0],C[1]-B[1]]:[-ux*.03,-m*.05],dl=Math.hypot(ux,uy);
+    const p=[b(A[0]-ux*.3,A[1]-uy*.3),b(B[0]+ux*.14,B[1]+uy*.14),b(B[0]+ux*.14+v[0],B[1]+uy*.14+v[1]),b(A[0]-ux*.3+v[0],A[1]-uy*.3+v[1])],cx=p.reduce((t,q)=>t+q[0],0)/4,cy=p.reduce((t,q)=>t+q[1],0)/4,o=dl*s*.012;
+    g.fillStyle='#000';g.strokeStyle='#000';g.lineJoin='round';const G=g.globalAlpha;for(let i=0;i<6;i++){g.globalAlpha=G*.15;g.beginPath();p.forEach(q=>g.lineTo(q[0],q[1]));g.closePath();g.lineWidth=o*(1+i*1.3);g.fill();g.stroke()}
+    for(const t of[A,B,C])if(t)for(let i=0;i<3;i++){const q=b(t[0],t[1]-2);g.globalAlpha=G*.3;g.beginPath();g.ellipse(q[0]+o,q[1],dl*s*(.06+i*.014),dl*s*(.008+i*.005),Math.atan2(uy,ux),0,7);g.fill()}g.globalAlpha=G};
+  const nocne=im=>{if(im.nc)return im.nc;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(zdroj(im),0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(8,9,14,.48)';x.fillRect(0,0,c.width,c.height);return im.nc=c};
+  // auto zvonku; e = 0 celé auto … 1 tesne pri dverách, noc 0–1, dx = posun v šírkach obrazu
+  P.zvonku=(e,noc=0,dx=0)=>{
+    const im=P.auto,[,fx,fy,smer]=a.a,z=lg(1,smer?6.5:5,e),uzky=W<700,zem=H*(uzky?.58:.7),K=KOLESA[a.a[0]],sk=K?(K[3][1]-K[2][1])/(K[3][0]-K[2][0]):0;
+    if(!smer){g.fillStyle='#0b0b0b';g.fillRect(0,0,W,H)} if(smer){g.save();const q=Math.pow(z,.35);g.translate(W/2,zem);g.scale(q,q);g.translate(-W/2,-zem);krajina(noc,dx*W*.8,zem,sk);g.restore()}
+    if(!ok(im))return;const n=im.naturalWidth,m=im.naturalHeight;
+    const s=smer?Math.min(W*.8/n,H*.74/m):Math.max(W/n,H/m);let w=n*s,h=m*s,x=smer?W*.535-w/2+dx*W:(W-w)/2,y=smer?zem+(H-zem)*(uzky?(Math.abs(sk)>.045?.5:.42):Math.abs(sk)>.045?.8:.66)-h+dx*W*sk*.55:(H-h)/2;
+    const cx=x+fx*w,cy=y+fy*h,k=(z-1)/z;x=cx-fx*w*z+(W/2-cx)*k*1.15;y=cy-fy*h*z+(H/2-cy)*k*1.15;w*=z;h*=z;
+    if(!smer){x=med(W-w,0,x);y=med(H-h,0,y)}
+    else tien(x,y,w/n,m);
+    g.drawImage(zdroj(im),x,y,w,h);
+    if(noc>0){if(smer){g.globalAlpha=noc;g.drawImage(nocne(im),x,y,w,h);g.globalAlpha=1}else{g.fillStyle='rgba(6,6,10,'+.62*noc+')';g.fillRect(0,0,W,H)}}
+    if(smer)kolesa(im,x,y,w/n,dx*W,noc)};
+  // presun z a do b (−1 = zvonku), q 0–1, la = kde sa skončil posun predošlej fotky
+  P.typ=i=>['x','z','x','y','x','z','x','x','y'][(i+9)%9];
+  P.presun=(od,kam,q,la=1,lk=0)=>{
+    const t=prud(q),sila=Math.min(1,Math.sin(Math.PI*q)*1.5),vpred=kam>od?1:-1,k=od<0||kam<0?'d':P.typ(Math.min(od,kam));
+    if(k==='d'){const i=Math.max(od,kam),e=od<0?t:1-t;P.zvonku(e);const al=usek(.45,.85,e);if(al>0)P.izba(i,od<0?lk:la,lin(.82,1,e)<1?Math.max(1,lin(1.3,1,e)):1,'z',sila,al);return}
+    if(k==='z'){if(t<.62)P.izba(od,la,vpred>0?1+t*1.2:1,'z',sila);const al=usek(.25,.6,t);if(al>0)P.izba(kam,lk,vpred>0?lin(1.3,1,t):lin(1.5,1,t),'z',sila,al);return}
+    const dx=k==='x'?W:0,dy=k==='y'?H:0;
+    g.save();g.translate(-vpred*dx*t,-vpred*dy*t);orez();P.izba(od,la,1,k,sila);g.restore();
+    g.save();g.translate(vpred*dx*(1-t),vpred*dy*(1-t));orez();P.izba(kam,lk,1,k,sila);g.restore()};
+  return P;
+}
+
+// ---------------------------------------------------------------- úvodná prehliadka na celú sekciu (posúva ju skrolovanie)
+let vybrany=UVODNY;
+{
+  const a=AUTA[UVODNY];$('#fotky').innerHTML=SADY[a.f].map((n,i)=>`<li><img src="${SRC(subor(a.f,i))}" alt="${a.n}: ${n}" loading="lazy"><h3>${n}</h3></li>`).join('');
+  $('#pas').innerHTML=AUTA.map((x,i)=>`<li><button type="button" data-i="${i}"><img src="${SRC('v'+x.v+'.webp')}" alt="" width="104" height="56">${x.s}<b>od ${odEur(x)} €</b></button></li>`).join('');
+}
+const meno=a=>a.n.replace(/(A-\d+|\d+ G|\d+ (?:VB|HB)|T334 S)/,'<span style="white-space:nowrap">$1</span>');
+const popisModelu=()=>{const a=AUTA[vybrany];$('.model b').innerHTML=meno(a);$('.model .od').innerHTML=odCeny(a);$('.model>span').textContent=a.t;$('.cesta').dataset.kraj=kraj(vybrany);
+  [...$('#pas').children].forEach((li,i)=>li.firstChild.setAttribute('aria-current',i===vybrany));
+  $('#miesta').innerHTML=SADY[a.f].map((n,i)=>`<li><button type="button" data-k="${i}">${n}</button></li>`).join('')};
+popisModelu();
+// poukaz: tri krajiny vedľa seba
+{const C=[...document.querySelectorAll('.kraje canvas')],k=()=>C.forEach((c,i)=>{const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w)return;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);g.fillStyle=KRAJE[i].den;g.fillRect(0,0,w,h);const z=h*.86;g.save();kresliKraj(g,i,w,z,0,0,[1190,330,1370][i]);g.restore();g.fillStyle='#0b0b0b';g.fillRect(0,z,w,h);g.fillStyle='#fff';for(let x=-10+i*7;x<w;x+=52)g.fillRect(x,h*.925,28,Math.max(3,h*.012))});k();addEventListener('resize',k)}
+$('#udaje').onclick=()=>otvorDetail(vybrany);
+
+if(!POKOJ)(()=>{
+  const cesta=$('.cesta'),plocha=$('.plocha'),pas=$('#pas'),uvod=$('.uvod'),kde=$('.kde'),zaver=$('.zaver'),hlava=$('.hlava'),P=Platno($('.plocha canvas'));
+  // časová os v obrazovkách: E = príjazd a vstup, S = jedna miestnosť, K = odchod do noci
+  const E=1.6,S=.72,K=1.4,H_=.13;let N=0,X=0,v=0,prichod=0,start=0,minuly=0,ktora=-1,sam=0,naposl=0;
+  const stop=()=>{sam=0};
+  function nastav(i,hned){
+    vybrany=i;popisModelu();P.nastav(AUTA[i]);N=P.n;X=E+N*S;cesta.style.height=(X+K+1)*100+'vh';v=0;prichod=0;start=0;ktora=-1;
+    if(hned){stop();scrollTo(0,0)}   // po výbere karavan len príde a stojí, dnu sa ide až na povel
+    const b=pas.children[i];pas.scrollTo({left:b.offsetLeft-(pas.clientWidth-b.offsetWidth)/2,behavior:hned?'smooth':'auto'});
+  }
+  nastav(UVODNY);
+  pas.onclick=e=>{const b=e.target.closest('button');if(b)nastav(+b.dataset.i,true)};
+  $('#spusti').onclick=()=>{sam=1;naposl=scrollY};
+  $('#miesta').onclick=e=>{const b=e.target.closest('button');if(b){stop();scrollTo(0,cesta.offsetTop+(E+(+b.dataset.k+.5)*S)*innerHeight)}};
+  ['wheel','touchstart','keydown','pointerdown'].forEach(u=>addEventListener(u,e=>{if(!(e.target.closest&&e.target.closest('#spusti,.pas')))stop()},{passive:true}));
+
+  function kresli(){
+    P.zaciatok();let sc=-1;const a=AUTA[vybrany],smer=a.a[3];
+    if(v<E){const e=usek(.36,E-.05,v),al=usek(.62,.95,e);P.zvonku(Math.pow(e,1.35),0,-(1-prichod)*1.15*smer);if(al>0)P.izba(0,0,lin(1.35,1,usek(.62,1,e)),'z',1-usek(.7,1,e),al);if(e>.85)sc=0}
+    else if(v<X){const u=v-E,i=Math.min(N-1,Math.floor(u/S)),o=u-i*S,l=usek(i?H_:0,i<N-1?S-H_:S,o);
+      if(i<N-1&&o>S-H_){const q=(o-S+H_)/(2*H_);P.presun(i,i+1,q);sc=q<.5?i:i+1}else if(i&&o<H_){const q=.5+o/(2*H_);P.presun(i-1,i,q);sc=q<.5?i-1:i}else{P.izba(i,l);sc=i}}
+    else{const u=v-X,e=hl(usek(0,.6,u)),od=usek(.75,1.4,u),noc=hl(usek(.1,.85,u));P.zvonku(Math.pow(1-e,1.35),noc,smer*od*od*1.3);const al=1-usek(.05,.45,e);if(al>0)P.izba(N-1,1,1+e*.4,'z',usek(0,.3,e),al);if(u<.08)sc=N-1}
+    const uv=1-usek(.22,.56,v),zv=v>X?usek(.5,.8,v-X):0;
+    uvod.style.opacity=uv;uvod.style.visibility=uv>0?'visible':'hidden';uvod.style.transform=`translateY(${-(1-uv)*40}px)`;
+    zaver.style.opacity=zv;zaver.style.visibility=zv>.02?'visible':'hidden';kde.classList.toggle('je',sc>=0);
+    if(sc>=0&&sc!==ktora){ktora=sc;const n=$('.napis'),c=n.cloneNode();c.textContent=SADY[a.f][sc];n.replaceWith(c);[...$('#miesta').children].forEach((li,i)=>li.firstChild.setAttribute('aria-current',i===sc))}
+  }
+  // cieľ zo skrolovania; medzi miestnosťami sa nikdy nezastaví napoly, presun sa dohrá sám
+  function ciel(){let t=med(0,X+K,-cesta.getBoundingClientRect().top/innerHeight);if(t>E&&t<X){const u=(t-E)/S,k=Math.round(u),o=(u-k)*S;if(k>0&&k<N&&Math.abs(o)<H_)t=E+k*S+(o<0?-H_:H_)}return t}
+  function krok(t){
+    const sk=Math.min(.3,(t-minuly)/1000||.016),dt=Math.min(.1,sk);minuly=t;
+    const r=cesta.getBoundingClientRect();hlava.classList.toggle('den',r.bottom<70);
+    if($('#detail').open){requestAnimationFrame(krok);return}
+    if(sam){naposl+=innerHeight*(v<E?.62:v<X?.36:.6)*sk;scrollTo(0,naposl);if(naposl>=(X+K-.3)*innerHeight)stop()}
+    if(r.bottom>0){P.rozmer();
+      if(prichod<1&&ok(P.auto)){start=start||t;prichod=1-Math.pow(1-Math.min(1,(t-start)/2300),3);P.treba=true}
+      const d=ciel()-v;if(Math.abs(d)>.0005){v+=d*(1-Math.exp(-dt*8.5));P.treba=true}else if(d){v+=d;P.treba=true}
+      if(P.treba){P.treba=false;kresli()}}
+    requestAnimationFrame(krok);
+  }
+  requestAnimationFrame(krok);
+})();
+
+// ---------------------------------------------------------------- detail karavanu: rovnaká scéna, ide sama v čase, v paneli údaje
+const otvorDetail=(()=>{
+  const okno=$('#detail'),box=$('.obraz',okno),P=Platno($('canvas',okno)),hraj=$('.hraj'),izby=$('#d-izby');
+  const DRZI=3000,SVIH=POKOJ?1:520;let a=null,cur=-1,pred=-1,t0=0,od=0,kmit=0,bezi=false,raf=0,pr=0,prz=0;
+  const HRAJ='<svg viewBox="0 0 16 16"><path d="M3.5 1L14 8 3.5 15z"/></svg>',STOJ='<svg viewBox="0 0 16 16"><path d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z"/></svg>';
+  const nazov=i=>i<0?(a.a[3]?'Zvonku':'Úvod'):SADY[a.f][i];
+  const stav=x=>{bezi=x;const cele=!x&&cur<0;hraj.classList.toggle('popis',cele);hraj.innerHTML=x?STOJ:HRAJ+(cele?'Spustiť prehliadku':'');hraj.setAttribute('aria-label',x?'Zastaviť prehliadku':'Spustiť prehliadku')};
+  function chod(i,prve){
+    const n=P.n;i=i<-1?n-1:i>=n?-1:i;if(i===cur&&!prve)return;const ted=performance.now();
+    kmit=med(0,1,(ted-od)/(DRZI+800));pred=prve?i:cur;cur=i;t0=ted;od=ted+SVIH*.5;P.treba=true;$('canvas',okno).setAttribute('aria-label',a.n+': '+nazov(i));
+    [...izby.children].forEach((li,k)=>{li.firstChild.setAttribute('aria-current',k===i+1);li.firstChild.lastChild.style.transform='scaleX(0)'});
+    const b=izby.children[i+1];izby.scrollTo({left:b.offsetLeft-(izby.clientWidth-b.offsetWidth)/2,behavior:prve?'auto':'smooth'});
+  }
+  const rucne=i=>{chod(i);stav(false)};
+  function krok(ted){
+    if(!okno.open)return;raf=requestAnimationFrame(krok);P.rozmer();
+    if(pr<1&&ok(P.auto)){prz=prz||ted;pr=POKOJ?1:Math.min(1,(ted-prz)/2100);P.treba=true}
+    const q=usek(0,SVIH*(pred<0||cur<0?1.7:1),ted-t0),l=POKOJ?.5:med(0,1,(ted-od)/(DRZI+800));
+    if(ted-od<DRZI+850||ted-t0<SVIH*1.8||P.treba){P.treba=false;P.zaciatok();
+      if(q<1&&pred!==cur)P.presun(pred,cur,q,kmit,l);else if(cur<0)P.zvonku(0,0,-Math.pow(1-pr,3)*1.15*a.a[3]);else P.izba(cur,l)}
+    if(bezi){const d=cur<0?2000:DRZI,k=med(0,1,(ted-od)/d);izby.children[cur+1].firstChild.lastChild.style.transform=`scaleX(${k})`;if(k>=1){if(cur<P.n-1)chod(cur+1);else stav(false)}}
+  }
+  function otvor(i){
+    a=AUTA[i];$('#d-nazov').innerHTML=meno(a);$('#d-typ').textContent=a.t;$('#d-od').innerHTML=odCeny(a);okno.dataset.kraj=kraj(i);$('.d-cena').innerHTML=cenaAuta(a);
+    $('.udaje').innerHTML=a.u.map(u=>`<div><dt>${u[0]}</dt><dd>${u[1].replace(/(\d) (cm|m|l|kg|PS)\b/g,'$1\u00a0$2').replace(/ × /g,'\u00a0×\u00a0').replace('3 500','3\u00a0500').replace('skupiny B','skupiny\u00a0B')}</dd></div>`).join('');
+    const p=!BEZ_PLANU.includes(a.f);$('.d-plan').hidden=!p;if(p)$('.d-plan img').src=SRC('p/'+a.f+'-plan.webp');
+    $('.d-pozn').textContent=a.p||'';$('.d-pozn').hidden=!a.p;
+    izby.innerHTML=[a.a[3]?'Zvonku':'Úvod',...SADY[a.f]].map((x,k)=>`<li><button type="button" data-k="${k-1}">${x}<i></i></button></li>`).join('');
+    P.nastav(a);pr=prz=0;if(!okno.open)okno.showModal();okno.scrollTop=0;$('.panel',okno).scrollTop=0;chod(-1,true);stav(false);cancelAnimationFrame(raf);raf=requestAnimationFrame(krok);
+  }
+  $('#auta').onclick=e=>{const b=e.target.closest('[data-i]');if(b)otvor(+b.dataset.i)};
+  izby.onclick=e=>{const b=e.target.closest('button');if(b)rucne(+b.dataset.k)};
+  okno.querySelectorAll('.sip').forEach(b=>b.onclick=e=>{e.stopPropagation();rucne(cur+ +b.dataset.k)});
+  hraj.onclick=e=>{e.stopPropagation();if(bezi)stav(false);else{stav(true);if(cur===P.n-1)chod(0);else if(cur<0)chod(0);else od=performance.now()}};
+  box.onclick=e=>{const r=box.getBoundingClientRect();rucne(cur+(e.clientX-r.left<r.width*.35?-1:1))};
+  let sx=0;box.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+  box.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>34){e.preventDefault();rucne(cur+(d<0?1:-1))}});
+  okno.addEventListener('keydown',e=>{if(e.key==='ArrowRight')rucne(cur+1);if(e.key==='ArrowLeft')rucne(cur-1)});
+  $('.zavri').onclick=()=>okno.close();
+  return otvor;
+})();
+</script>
+</body>
+</html>
