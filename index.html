@@ -121,6 +121,14 @@ main section{padding:clamp(72px,10vw,130px) var(--okraj)}
 .dni output{min-width:74px;text-align:center;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .balik{display:flex;align-items:center;gap:10px;cursor:pointer}
 .balik input{width:22px;height:22px;accent-color:var(--text)}
+/* filter */
+.filter{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:18px}
+.cipy{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cipy button{min-height:44px;padding:3px 15px 0;border-radius:11px;border:2px solid var(--text);background:none;color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.cipy button:hover{background:#ececec}.cipy button[aria-pressed=true]{background:var(--text);color:#fff}
+.filter button:focus-visible{outline:3px solid var(--fok);outline-offset:2px}
+.kolko{display:flex;gap:14px;align-items:center;font-weight:900}.kolko button{border:0;background:none;padding:10px 0;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:4px;color:var(--text);cursor:pointer}
+.auta li[hidden],.kolko button[hidden]{display:none}
 .auta{list-style:none;padding:0}
 .auta li{position:relative;display:grid;grid-template-columns:180px 132px 1fr auto;gap:8px 28px;align-items:center;padding:16px 0;border-bottom:1px solid var(--ciara)}
 .auta .von{width:180px;height:106px;object-fit:contain;display:block}
@@ -251,7 +259,7 @@ html:has(dialog[open]){overflow:hidden}
   @media (max-height:720px){.kde ol,.model>span{display:none}.scena{--ovys:min(76vw,36svh)}.model{padding:8px 0 10px}.model b{font-size:17px}.model .od{font-size:40px;margin:2px 0 0}.model .akcie{margin-top:6px}.akcie .dop,.akcie a{min-height:44px}.uvod .tlac,.zaver .tlac{margin-top:10px;padding-block:13px 11px}}
   @media (max-height:600px){.uvod h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.scena{--pas:92px}}
   .pas li{flex:none}.pas button{padding:4px 9px 2px;font-size:13px;gap:4px}.pas img{width:86px;height:46px}
-  .volby{position:static;gap:12px 18px}
+  .volby{position:static;gap:12px 18px}.filter{gap:12px 14px;margin-top:14px}.kolko{min-height:44px}.kolko button{white-space:nowrap}
   .sezony{width:100%}.sezony label{flex:1}.sezony span{padding:8px 6px 7px;text-align:center}.sezony small{font-size:11.5px;letter-spacing:-.01em}
   .auta li{grid-template-columns:112px 1fr;gap:4px 16px;padding:18px 0}
   .auta .von{display:none}.auta .dnu{width:112px;height:100px;grid-row:span 2}.auta .cena{grid-row:auto}.auta li>div:nth-of-type(2){align-self:auto}.auta .vyb{grid-column:1/-1;grid-row:3;gap:5px;margin-top:8px}.auta .vyb .ik{flex:0 1 34px;width:auto;min-width:0}
@@ -331,6 +339,10 @@ body::after,.detail::after,.dopyt::after{content:"";position:fixed;inset:0;z-ind
     </fieldset>
     <div class="dni"><button type="button" data-d="-1" aria-label="O deň menej">−</button><output aria-live="polite"></output><button type="button" data-d="1" aria-label="O deň viac">+</button></div>
     <label class="balik"><input type="checkbox" id="vsetko">Riad, stôl, stoličky a gril za 70 €</label>
+  </div>
+  <div class="filter" id="filter" role="group" aria-label="Prevodovka">
+    <div class="cipy"><button type="button" data-h="1" aria-pressed="false">Automat</button><button type="button" data-h="0" aria-pressed="false">Manuál</button></div>
+    <p class="kolko"><span aria-live="polite"></span><button type="button" hidden>Zrušiť filter</button></p>
   </div>
   <p class="akcia" id="akcia"></p>
   <p class="pozn">Kliknite na karavan. Prejdete sa ním a uvidíte jeho údaje.</p>
@@ -474,8 +486,16 @@ const eura=n=>{n=Math.round(n*100)/100;return n.toLocaleString('sk-SK',{minimumF
       li.lastChild.innerHTML=c?`<b>${z?`<s>${c} €</s>`:''}${eura(c*k)}<i>na deň</i></b><small>spolu ${spolu(AUTA[i],k)} za ${dni} ${dni<5?'dni':'dní'}</small>${dop(i)}`:'<small>Na zimu cena po telefóne</small>'+dop(i)});
   };
   document.querySelectorAll('.sezony input').forEach(i=>i.onchange=()=>{sez=+i.value;kresli()});
-  document.querySelectorAll('.dni button').forEach(b=>b.onclick=()=>{dni=Math.min(60,Math.max(3,dni+ +b.dataset.d));kresli()});
+  document.querySelectorAll('.volby .dni button').forEach(b=>b.onclick=()=>{dni=Math.min(60,Math.max(3,dni+ +b.dataset.d));kresli()});
   $('#vsetko').onchange=e=>{bal=e.target.checked;kresli()}; kresli();
+  // filter prevodovky: druhý klik na tú istú voľbu ju zruší
+  const F=$('#filter'),kolko=$('.kolko',F),zrus=$('button',kolko);let prevod='';
+  const filtruj=()=>{let n=0;
+    [...ul.children].forEach((li,i)=>{li.hidden=prevod!==''&&+prevod!==VYBAVA[AUTA[i].f][2];if(!li.hidden)n++});
+    F.querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-pressed',prevod===b.dataset.h));
+    $('span',kolko).textContent=n+(n<2?' karavan':n<5?' karavany':' karavanov');zrus.hidden=prevod===''};
+  F.onclick=e=>{const b=e.target.closest('button');if(!b)return;prevod=b===zrus||prevod===b.dataset.h?'':b.dataset.h;filtruj()};
+  filtruj();
 }
 const UVODNY=0; // karavan v prehliadke po otvorení stránky
 const med=(a,b,x)=>Math.min(b,Math.max(a,x)),lin=(a,b,t)=>a+(b-a)*t,lg=(a,b,t)=>a*Math.pow(b/a,t),usek=(a,b,x)=>med(0,1,(x-a)/(b-a));
