@@ -458,9 +458,16 @@ const KOLESA={
   ahorn:[[217.8,508.2,26.1,39.2],[783.2,536.9,34.1,48.3],[230.5,569.4],[796.7,614.5],[1006.6,586.8]],
   xgo95:[[211.3,453.7,20.8,39.4],[728.2,488.9,30.1,46.7],[223.1,515.6],[742.6,564.3],[990.4,541.1]]};
 
+// predné svetlá v pixeloch fotky auta: bližšie [x, y, polomer x, polomer y, sklon], vzdialené [x, y, polomer x, polomer y]
+const SVETLA={roller:[[842,449,40,20,.15]],siena:[[807,448,55,19,.33],[1049,442,8,17]],rimor22:[[887,427,48,18,.33]],vb:[[862,504,52,19,.35]],lmc:[[877,470,50,18,.35]],boxer:[[810,541,55,19,.33],[1042,526,7,18]],
+  hb:[[825,429,52,18,.35],[1057,432,8,16]],carado:[[805,365,54,18,.33],[1056,363,8,16]],a70:[[800,466,56,19,.3],[1051,461,11,20]],a68:[[767,484,50,19,.35],[1052,479,14,18]],xgo69:[[835,410,48,17,.35],[1052,414,6,14]],
+  rimor24:[[887,428,48,18,.35],[1056,431,5,12]],ahorn:[[900,391,40,17,.25],[1077,386,5,15]],xgo95:[[860,331,50,17,.35],[1052,329,8,16]]};
+const ziara=farby=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),r=x.createRadialGradient(64,64,0,64,64,64);farby.forEach(([k,f])=>r.addColorStop(k,f));x.fillStyle=r;x.fillRect(0,0,128,128);return c};
+const ZIARA=ziara([[0,'rgba(255,240,170,.95)'],[.3,'rgba(255,226,120,.5)'],[1,'rgba(255,214,90,0)']]),JADRO=ziara([[0,'#fff'],[.55,'rgba(255,253,235,.95)'],[1,'rgba(255,246,200,0)']]);
+
 function Platno(platno){
   const g=platno.getContext('2d',{alpha:false});let W=0,H=0,D=1,a=null;
-  const P={treba:true,kraj:0};let poradie=0;PLATNA.push(P);
+  const P={treba:true,kraj:0,svetla:0};let poradie=0;PLATNA.push(P);
   P.nastav=x=>{a=x;P.kraj=kraj(AUTA.indexOf(x));P.n=SADY[x.f].length;P.auto=obrazok('p/auto-'+x.a[0]+'.webp');P.izby=SADY[x.f].map((_,i)=>obrazok(subor(x.f,i)));
     [P.auto,...P.izby].forEach(i=>{if(!ok(i))i.addEventListener('load',()=>{P.treba=true},{once:true})});P.treba=true;uvolni();
     const moje=++poradie,praca=[()=>rozbal(P.auto),()=>nocne(P.auto),()=>disky(P.auto),...P.izby.flatMap((i,k)=>[()=>rozbal(i),...new Set([P.typ(k),k?P.typ(k-1):'z',...(k===P.n-1?['z']:[])])].map(x=>typeof x==='function'?x:()=>smuha(i,x)))];
@@ -503,6 +510,14 @@ function Platno(platno){
     g.fillStyle='#000';g.strokeStyle='#000';g.lineJoin='round';const G=g.globalAlpha;for(let i=0;i<6;i++){g.globalAlpha=G*.15;g.beginPath();p.forEach(q=>g.lineTo(q[0],q[1]));g.closePath();g.lineWidth=o*(1+i*1.3);g.fill();g.stroke()}
     for(const t of[A,B,C])if(t)for(let i=0;i<3;i++){const q=b(t[0],t[1]-2);g.globalAlpha=G*.3;g.beginPath();g.ellipse(q[0]+o,q[1],dl*s*(.06+i*.014),dl*s*(.008+i*.005),Math.atan2(uy,ux),0,7);g.fill()}g.globalAlpha=G};
   const nocne=im=>{if(im.nc)return im.nc;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(zdroj(im),0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(8,9,14,.48)';x.fillRect(0,0,c.width,c.height);return im.nc=c};
+  const svetla=(x,y,k,sila,noc)=>{
+    const S=SVETLA[a.a[0]];if(!S||sila<=0)return;
+    const skvrna=(o,cx,cy,rx,ry,u,alfa)=>{g.save();g.globalAlpha=alfa;g.translate(x+cx*k,y+cy*k);g.rotate(u);g.drawImage(o,-rx*k,-ry*k,rx*2*k,ry*2*k);g.restore()};
+    if(noc>0){const z=KOLESA[a.a[0]][4];skvrna(ZIARA,z[0]+150,z[1]+20,330,46,.04,noc*.42)}                       // lúč na ceste pred autom
+    for(const[cx,cy,rx,ry,u=0]of S){skvrna(ZIARA,cx,cy,rx*(u?2.3:5),ry*(u?4.2:3),u,sila*.9);skvrna(JADRO,cx,cy,rx*1.1,ry*1.15,u,sila);if(u)skvrna(JADRO,cx,cy,rx*3,ry*.28,0,sila*.8)}};
+  // stojace auto po príchode dvakrát blikne a potom to každých 7 až 12 sekúnd zopakuje
+  P.blikaj=(t,stoji)=>{let s=0;if(!stoji)P.blik=0;else{if(!P.blik)P.blik=t+450;const u=t-P.blik;if(u>=0)s=Math.max(usek(0,50,u)*(1-usek(130,260,u)),usek(340,390,u)*(1-usek(520,760,u)));if(u>800)P.blik=t+7000+Math.random()*5000}
+    if(s!==P.svetla){P.svetla=s;P.treba=true}};
   // auto zvonku; e = 0 celé auto … 1 tesne pri dverách, noc 0–1, dx = posun v šírkach obrazu
   P.zvonku=(e,noc=0,dx=0)=>{
     const im=P.auto,[,fx,fy,smer]=a.a,z=lg(1,smer?6.5:5,e),uzky=W<700,zem=H*(uzky?.58:.7),K=KOLESA[a.a[0]],sk=K?(K[3][1]-K[2][1])/(K[3][0]-K[2][0]):0;
@@ -514,7 +529,7 @@ function Platno(platno){
     else tien(x,y,w/n,m);
     g.drawImage(zdroj(im),x,y,w,h);
     if(noc>0){if(smer){g.globalAlpha=noc;g.drawImage(nocne(im),x,y,w,h);g.globalAlpha=1}else{g.fillStyle='rgba(6,6,10,'+.62*noc+')';g.fillRect(0,0,W,H)}}
-    if(smer)kolesa(im,x,y,w/n,dx*W,noc)};
+    if(smer){kolesa(im,x,y,w/n,dx*W,noc);svetla(x,y,w/n,Math.max(P.svetla,noc*.9),noc)}};
   // presun z a do b (−1 = zvonku), q 0–1, la = kde sa skončil posun predošlej fotky
   P.typ=i=>['x','z','x','y','x','z','x','x','y'][(i+9)%9];
   P.presun=(od,kam,q,la=1,lk=0)=>{
@@ -579,6 +594,7 @@ if(!POKOJ)(()=>{
     if(r.bottom>0){P.rozmer();
       if(prichod<1&&ok(P.auto)){start=start||t;prichod=1-Math.pow(1-Math.min(1,(t-start)/2300),3);P.treba=true}
       const d=ciel()-v;if(Math.abs(d)>.0005){v+=d*(1-Math.exp(-dt*8.5));P.treba=true}else if(d){v+=d;P.treba=true}
+      P.blikaj(t,prichod>=1&&v<.3);
       if(P.treba){P.treba=false;kresli()}}
     requestAnimationFrame(krok);
   }
@@ -602,6 +618,7 @@ const otvorDetail=(()=>{
   function krok(ted){
     if(!okno.open)return;raf=requestAnimationFrame(krok);P.rozmer();
     if(pr<1&&ok(P.auto)){prz=prz||ted;pr=POKOJ?1:Math.min(1,(ted-prz)/2100);P.treba=true}
+    P.blikaj(ted,!POKOJ&&pr>=1&&cur<0&&ted-t0>1200);
     const q=usek(0,SVIH*(pred<0||cur<0?1.7:1),ted-t0),l=POKOJ?.5:med(0,1,(ted-od)/(DRZI+800));
     if(ted-od<DRZI+850||ted-t0<SVIH*1.8||P.treba){P.treba=false;P.zaciatok();
       if(q<1&&pred!==cur)P.presun(pred,cur,q,kmit,l);else if(cur<0)P.zvonku(0,0,-Math.pow(1-pr,3)*1.15*a.a[3]);else P.izba(cur,l)}
