@@ -40,7 +40,8 @@ button,input{font:inherit;color:inherit}
 /* scéna: obraz cez celú výšku, vľavo šikmo odseknutý panel, dole pás áut (v detaile pás miestností) */
 .cesta{position:relative;background:var(--noc)}
 .scena{--pas:132px;--vrch:66px;--vys:calc(100svh - var(--vrch) - var(--pas));--rez:calc(var(--vys)*.139);--obraz:min(70vw,calc(var(--vys)*1.5));--lavo:clamp(20px,3.4vw,72px);color:#fff;background:var(--noc)}
-.plocha{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.plocha{position:relative;height:100vh;height:100svh;overflow:hidden}.plocha .obraz{touch-action:pan-y}
+.plocha .d-miesto{opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}.plocha.ide .d-miesto{opacity:1;visibility:visible}
 .obraz{position:absolute;right:0;top:var(--vrch);width:var(--obraz);height:var(--vys);background:#0b0b0b;overflow:hidden}
 .obraz canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .panel,.rez{position:absolute;left:0;top:var(--vrch);height:var(--vys);width:calc(100% - var(--obraz) + var(--rez))}
@@ -245,7 +246,7 @@ html:has(dialog[open]){overflow:hidden}
   .detail .panel{clip-path:none;height:auto;padding:22px var(--okraj) 34px;overflow:visible}
   .detail h2{font-size:28px}
   .zavri{position:fixed;right:12px;top:12px;height:44px;padding:3px 14px 0}
-  .d-miesto{right:12px;bottom:12px}.d-miesto .sip{display:none}
+  .d-miesto{right:12px;bottom:12px}.detail .d-miesto .sip{display:none}.plocha .d-miesto{bottom:52px}.plocha .d-miesto button{width:46px;height:46px}
   .udaje div{grid-template-columns:100px 1fr}
   .panel .volaj{align-self:stretch;justify-content:center;position:static}
 }
@@ -282,13 +283,13 @@ body::after,.detail::after,.dopyt::after{content:"";position:fixed;inset:0;z-ind
 
 <div class="cesta" id="hore">
   <section class="plocha scena" aria-label="Prehliadka karavanu">
-    <div class="obraz"><canvas aria-hidden="true"></canvas></div>
+    <div class="obraz"><canvas aria-hidden="true"></canvas><div class="d-miesto"><button type="button" class="sip" data-k="-1" aria-label="Predošlá miestnosť"><svg viewBox="0 0 16 16"><path d="M11.5 1L4 8l7.5 7z"/></svg></button><button type="button" class="hraj" id="pauza"></button><button type="button" class="sip" data-k="1" aria-label="Ďalšia miestnosť"><svg viewBox="0 0 16 16"><path d="M4.5 1L12 8l-7.5 7z"/></svg></button></div></div>
     <i class="rez"></i>
     <div class="panel">
       <div class="vrstvy">
         <div class="uvod">
           <h1>Poďte sa pozrieť dnu</h1>
-          <p>Prenájom karavanov v Banskej Bystrici. Skrolujte alebo si dole vyberte, ktorým chcete prejsť.</p>
+          <p>Prenájom karavanov v Banskej Bystrici. Dole si vyberte karavan a pozrite si ho zvnútra.</p>
           <button class="tlac" type="button" id="spusti"><svg viewBox="0 0 15 17" aria-hidden="true"><path d="M0 0l15 8.5L0 17z"/></svg>Spustiť prehliadku</button>
         </div>
         <div class="kde"><h2><span class="napis"></span></h2><ol id="miesta"></ol></div>
@@ -614,7 +615,7 @@ function Platno(platno){
   return P;
 }
 
-// ---------------------------------------------------------------- úvodná prehliadka na celú sekciu (posúva ju skrolovanie)
+// ---------------------------------------------------------------- úvodná prehliadka na celú sekciu (spúšťa ju tlačidlo, stránka sa posúva normálne)
 let vybrany=UVODNY;
 {
   const a=AUTA[UVODNY];$('#fotky').innerHTML=SADY[a.f].map((n,i)=>`<li><img src="${SRC(subor(a.f,i))}" alt="${a.n}: ${n}" loading="lazy"><h3>${n}</h3></li>`).join('');
@@ -659,18 +660,24 @@ $('#udaje').onclick=$('#vybrat').onclick=()=>otvorDetail(vybrany);
 if(!POKOJ)(()=>{
   const cesta=$('.cesta'),plocha=$('.plocha'),pas=$('#pas'),uvod=$('.uvod'),kde=$('.kde'),zaver=$('.zaver'),hlava=$('.hlava'),P=Platno($('.plocha canvas'));
   // časová os v obrazovkách: E = príjazd a vstup, S = jedna miestnosť, K = odchod do noci
-  const E=1.6,S=.72,K=1.4,H_=.13;let N=0,X=0,v=0,prichod=0,start=0,minuly=0,ktora=-1,sam=0,naposl=0;
-  const stop=()=>{sam=0};
+  const E=1.6,S=.72,K=1.4,H_=.13;let N=0,X=0,v=0,poz=0,prichod=0,start=0,minuly=0,ktora=-1,sam=0,posun=0;
+  const pauza=$('#pauza'),hra=x=>{sam=x;pauza.innerHTML=x?'<svg viewBox="0 0 16 16"><path d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z"/></svg>':'<svg viewBox="0 0 16 16"><path d="M3.5 1L14 8 3.5 15z"/></svg>';pauza.setAttribute('aria-label',x?'Zastaviť prehliadku':'Pokračovať v prehliadke')},stop=()=>hra(0),KON=.82;
+  // zastávky: auto zvonku, miestnosti, záver
+  const zast=()=>[0,...Array.from({length:N},(_,k)=>E+(k+.5)*S),X+KON];
+  const krokom=d=>{stop();const Z=zast(),i=Z.reduce((b,q,k)=>Math.abs(q-poz)<Math.abs(Z[b]-poz)?k:b,0);poz=Z[med(0,Z.length-1,i+d)]};
   function nastav(i,hned){
-    vybrany=i;popisModelu();P.nastav(AUTA[i]);N=P.n;X=E+N*S;cesta.style.height=(X+K+1)*100+'vh';v=0;prichod=0;start=0;ktora=-1;
-    if(hned){stop();scrollTo(0,0)}   // po výbere karavan len príde a stojí, dnu sa ide až na povel
+    vybrany=i;popisModelu();P.nastav(AUTA[i]);N=P.n;X=E+N*S;v=0;poz=0;stop();prichod=0;start=0;ktora=-1;
     const b=pas.children[i];pas.scrollTo({left:b.offsetLeft-(pas.clientWidth-b.offsetWidth)/2,behavior:hned?'smooth':'auto'});
   }
   nastav(UVODNY);
   pas.onclick=e=>{const b=e.target.closest('button');if(b)nastav(+b.dataset.i,true)};
-  $('#spusti').onclick=()=>{sam=1;naposl=scrollY};
-  $('#miesta').onclick=e=>{const b=e.target.closest('button');if(b){stop();scrollTo(0,cesta.offsetTop+(E+(+b.dataset.k+.5)*S)*innerHeight)}};
-  ['wheel','touchstart','keydown','pointerdown'].forEach(u=>addEventListener(u,e=>{if(!(e.target.closest&&e.target.closest('#spusti,.pas')))stop()},{passive:true}));
+  $('#spusti').onclick=()=>{poz=Math.max(poz,.2);hra(1)};
+  pauza.onclick=()=>{if(!sam&&poz>X+KON-.05){poz=v=0}hra(sam?0:1)};
+  plocha.querySelectorAll('.sip').forEach(b=>b.onclick=()=>krokom(+b.dataset.k));
+  {const box=$('.plocha .obraz');let sx=0,sy=0;box.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+   box.addEventListener('touchend',e=>{const c=e.changedTouches[0],d=c.clientX-sx;if(Math.abs(d)>40&&Math.abs(d)>Math.abs(c.clientY-sy)*1.5)krokom(d<0?1:-1)},{passive:true})}
+  addEventListener('scroll',()=>{posun=performance.now()},{passive:true});
+  $('#miesta').onclick=e=>{const b=e.target.closest('button');if(b){stop();poz=E+(+b.dataset.k+.5)*S}};
 
   function kresli(){
     P.zaciatok();let sc=-1;const a=AUTA[vybrany],smer=a.a[3];
@@ -680,20 +687,21 @@ if(!POKOJ)(()=>{
     else{const u=v-X,e=hl(usek(0,.6,u)),od=usek(.75,1.4,u),noc=hl(usek(.1,.85,u));P.zvonku(Math.pow(1-e,1.35),noc,smer*od*od*1.3);const al=1-usek(.05,.45,e);if(al>0)P.izba(N-1,1,1+e*.4,'z',usek(0,.3,e),al);if(u<.08)sc=N-1}
     const uv=1-usek(.22,.56,v),zv=v>X?usek(.5,.8,v-X):0;
     uvod.style.opacity=uv;uvod.style.visibility=uv>0?'visible':'hidden';uvod.style.transform=`translateY(${-(1-uv)*40}px)`;
-    zaver.style.opacity=zv;zaver.style.visibility=zv>.02?'visible':'hidden';kde.classList.toggle('je',sc>=0);
+    zaver.style.opacity=zv;zaver.style.visibility=zv>.02?'visible':'hidden';kde.classList.toggle('je',sc>=0);plocha.classList.toggle('ide',v>.3);
     if(sc>=0&&sc!==ktora){ktora=sc;const n=$('.napis'),c=n.cloneNode();c.textContent=SADY[a.f][sc];n.replaceWith(c);[...$('#miesta').children].forEach((li,i)=>li.firstChild.setAttribute('aria-current',i===sc))}
   }
-  // cieľ zo skrolovania; medzi miestnosťami sa nikdy nezastaví napoly, presun sa dohrá sám
-  function ciel(){let t=med(0,X+K,-cesta.getBoundingClientRect().top/innerHeight);if(t>E&&t<X){const u=(t-E)/S,k=Math.round(u),o=(u-k)*S;if(k>0&&k<N&&Math.abs(o)<H_)t=E+k*S+(o<0?-H_:H_)}return t}
+  // cieľ; medzi miestnosťami sa nikdy nezastaví napoly, presun sa dohrá sám
+  function ciel(){let t=med(0,X+K,poz);if(t>E&&t<X){const u=(t-E)/S,k=Math.round(u),o=(u-k)*S;if(k>0&&k<N&&Math.abs(o)<H_)t=E+k*S+(o<0?-H_:H_)}return t}
   function krok(t){
     const sk=Math.min(.3,(t-minuly)/1000||.016),dt=Math.min(.1,sk);minuly=t;
     const r=cesta.getBoundingClientRect();hlava.classList.toggle('den',r.bottom<70);
     if($('#detail').open||$('#dopyt').open){requestAnimationFrame(krok);return}
-    if(sam){naposl+=innerHeight*(v<E?.62:v<X?.36:.6)*sk;scrollTo(0,naposl);if(naposl>=(X+K-.3)*innerHeight)stop()}
-    if(r.bottom>0){P.rozmer();
+    if(r.bottom>0){
+      if(sam){poz+=(v<E?.62:v<X?.36:.6)*sk;if(poz>=X+KON){poz=X+KON;stop()}}
+      P.rozmer();
       if(prichod<1&&ok(P.auto)){start=start||t;prichod=1-Math.pow(1-Math.min(1,(t-start)/2300),3);P.treba=true}
       const d=ciel()-v;if(Math.abs(d)>.0005){v+=d*(1-Math.exp(-dt*8.5));P.treba=true}else if(d){v+=d;P.treba=true}
-      P.blikaj(t,prichod>=1&&v<.3);P.zije(t,v<E||v>X);
+      P.blikaj(t,prichod>=1&&v<.3);P.zije(t,(v<E||v>X)&&t-posun>160);
       if(P.treba){P.treba=false;kresli()}}
     requestAnimationFrame(krok);
   }
@@ -702,7 +710,7 @@ if(!POKOJ)(()=>{
 
 // ---------------------------------------------------------------- detail karavanu: rovnaká scéna, ide sama v čase, v paneli údaje
 const otvorDetail=(()=>{
-  const okno=$('#detail'),box=$('.obraz',okno),P=Platno($('canvas',okno)),hraj=$('.hraj'),izby=$('#d-izby');
+  const okno=$('#detail'),box=$('.obraz',okno),P=Platno($('canvas',okno)),hraj=$('.hraj',okno),izby=$('#d-izby');
   const DRZI=3000,SVIH=POKOJ?1:520;let a=null,cur=-1,pred=-1,t0=0,od=0,kmit=0,bezi=false,raf=0,pr=0,prz=0;
   const HRAJ='<svg viewBox="0 0 16 16"><path d="M3.5 1L14 8 3.5 15z"/></svg>',STOJ='<svg viewBox="0 0 16 16"><path d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z"/></svg>';
   const nazov=i=>i<0?(a.a[3]?'Zvonku':'Úvod'):SADY[a.f][i];
