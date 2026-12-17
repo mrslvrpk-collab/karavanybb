@@ -274,7 +274,7 @@ body::after,.detail::after,.dopyt::after{content:"";position:fixed;inset:0;z-ind
 </style>
 </head>
 <body class="pokoj">
-<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.body.className=''</script>
+<script>document.body.className=''</script>
 
 <header class="hlava">
   <a class="znacka" href="#hore"><svg class="logo" viewBox="-2 0 909 129" fill="currentColor" role="img" aria-label="karavanybb.sk"><g id="logo"><g transform="translate(0)"><path d="M7 0V100" fill="none" stroke="currentColor" stroke-width="17"/><path d="M42 27H63L34 62 64 101H42L19 71H12V53H19Z"/></g><g transform="translate(74)"><path d="M4 35H49a10 10 0 0 1 10 10V93H17a10 10 0 0 1-10-10V73a10 10 0 0 1 10-10H59" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(152)"><path d="M7 100V45a10 10 0 0 1 10-10H47" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(205)"><path d="M4 35H49a10 10 0 0 1 10 10V93H17a10 10 0 0 1-10-10V73a10 10 0 0 1 10-10H59" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(277)"><path d="M-1 27H18L34 76 50 27H69L43 101H25Z"/></g><g transform="translate(351)"><path d="M4 35H49a10 10 0 0 1 10 10V93H17a10 10 0 0 1-10-10V73a10 10 0 0 1 10-10H59" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(429)"><path d="M7 100V35H49a10 10 0 0 1 10 10V100" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(507)"><path d="M7 28V83a10 10 0 0 0 10 10H59M59 28V110a10 10 0 0 1-10 10H12" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(585)"><path d="M7 0V93H49a10 10 0 0 0 10-10V45a10 10 0 0 0-10-10H7" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(663)"><path d="M7 0V93H49a10 10 0 0 0 10-10V45a10 10 0 0 0-10-10H7" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(741)"><path d="M-1 84H16V101H-1Z"/></g><g transform="translate(767)"><path d="M60 35H17a10 10 0 0 0-10 10V54a10 10 0 0 0 10 10H47a10 10 0 0 1 10 10V83a10 10 0 0 1-10 10H4" fill="none" stroke="currentColor" stroke-width="17"/></g><g transform="translate(843)"><path d="M7 0V100" fill="none" stroke="currentColor" stroke-width="17"/><path d="M42 27H63L34 62 64 101H42L19 71H12V53H19Z"/></g></g></svg></a>
@@ -455,7 +455,7 @@ const vybava=a=>{const[l,m,au,tv]=VYBAVA[a.f];
   $('#vsetko').onchange=e=>{bal=e.target.checked;kresli()}; kresli();
 }
 const UVODNY=0; // karavan v prehliadke po otvorení stránky
-const POKOJ=document.body.classList.contains('pokoj');
+const POKOJ=matchMedia('(prefers-reduced-motion:reduce)').matches; // vypnuté animácie (časté vo Windows): prehliadka ostáva, len sa nič nehýbe samo
 const med=(a,b,x)=>Math.min(b,Math.max(a,x)),lin=(a,b,t)=>a+(b-a)*t,lg=(a,b,t)=>a*Math.pow(b/a,t),usek=(a,b,x)=>med(0,1,(x-a)/(b-a));
 const hl=t=>t*t*(3-2*t),prud=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 
@@ -657,7 +657,7 @@ $('#udaje').onclick=$('#vybrat').onclick=()=>otvorDetail(vybrany);
   document.addEventListener('click',x=>{const b=x.target.closest('[data-d]');if(b&&!b.closest('.dni'))otvorDopyt(b.dataset.d===''?vybrany:+b.dataset.d)});
 }
 
-if(!POKOJ)(()=>{
+(()=>{
   const cesta=$('.cesta'),plocha=$('.plocha'),pas=$('#pas'),uvod=$('.uvod'),kde=$('.kde'),zaver=$('.zaver'),hlava=$('.hlava'),P=Platno($('.plocha canvas'));
   // časová os v obrazovkách: E = príjazd a vstup, S = jedna miestnosť, K = odchod do noci
   const E=1.6,S=.72,K=1.4,H_=.13;let N=0,X=0,v=0,poz=0,prichod=0,start=0,minuly=0,ktora=-1,sam=0,posun=0;
@@ -699,9 +699,9 @@ if(!POKOJ)(()=>{
     if(r.bottom>0){
       if(sam){poz+=(v<E?.62:v<X?.36:.6)*sk;if(poz>=X+KON){poz=X+KON;stop()}}
       P.rozmer();
-      if(prichod<1&&ok(P.auto)){start=start||t;prichod=1-Math.pow(1-Math.min(1,(t-start)/2300),3);P.treba=true}
+      if(prichod<1&&ok(P.auto)){start=start||t;prichod=POKOJ?1:1-Math.pow(1-Math.min(1,(t-start)/2300),3);P.treba=true}
       const d=ciel()-v;if(Math.abs(d)>.0005){v+=d*(1-Math.exp(-dt*8.5));P.treba=true}else if(d){v+=d;P.treba=true}
-      P.blikaj(t,prichod>=1&&v<.3);P.zije(t,(v<E||v>X)&&t-posun>160);
+      P.blikaj(t,!POKOJ&&prichod>=1&&v<.3);P.zije(t,!POKOJ&&(v<E||v>X)&&t-posun>160);
       if(P.treba){P.treba=false;kresli()}}
     requestAnimationFrame(krok);
   }
