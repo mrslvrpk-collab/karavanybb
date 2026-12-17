@@ -119,6 +119,9 @@ main section{padding:clamp(72px,10vw,130px) var(--okraj)}
 .cena{text-align:right;font-variant-numeric:tabular-nums}
 .cena b{display:block;font-size:40px;line-height:1;letter-spacing:-.03em;white-space:nowrap}.cena i{font-style:normal;font-size:17px;letter-spacing:0;margin-left:7px}
 .cena small{font-size:15px;color:var(--tlm)}
+.ik{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ik text{fill:currentColor;stroke:none;font-weight:800;font-size:13px;text-anchor:middle}.ik .m{font-size:9.5px}
+.auta .von,.auta .dnu,.auta .cena{grid-row:span 2}.auta .vyb{grid-column:3;grid-row:2;display:flex;gap:6px;align-self:start}.auta .vyb .ik{width:34px;height:34px}.auta li>div:nth-of-type(2){align-self:end}
 .auta .nie .cena,.auta .nie .von{opacity:.55}
 
 .pozn{margin-top:20px;max-width:68ch;color:var(--tlm)}
@@ -174,6 +177,8 @@ html:has(dialog[open]){overflow:hidden}
 #d-od{font-size:clamp(46px,4.4vw,80px);margin-top:18px}
 .d-cena b{font-size:24px;line-height:1.1;letter-spacing:-.01em}
 .d-cena span{color:#d2d2d2}
+.vybava{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}
+.vybava li{display:grid;justify-items:center;gap:6px;text-align:center;font-size:14px;line-height:1.2}.vybava .ik{width:50px;height:50px;color:var(--akc)}
 .udaje{margin:16px 0 0;border-top:2px solid #4a4a4a}
 .udaje div{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:7px 0 6px;border-bottom:1px solid #333;line-height:1.32;font-size:16px}
 .udaje dt{color:#bdbdbd}
@@ -210,7 +215,7 @@ html:has(dialog[open]){overflow:hidden}
   .volby{position:static;gap:12px 18px}
   .sezony{width:100%}.sezony label{flex:1}.sezony span{padding:8px 6px 7px;text-align:center}.sezony small{font-size:11.5px;letter-spacing:-.01em}
   .auta li{grid-template-columns:112px 1fr;gap:4px 16px;padding:18px 0}
-  .auta .von{display:none}.auta .dnu{width:112px;height:100px;grid-row:span 2}
+  .auta .von{display:none}.auta .dnu{width:112px;height:100px;grid-row:span 2}.auta .cena{grid-row:auto}.auta li>div:nth-of-type(2){align-self:auto}.auta .vyb{grid-column:1/-1;grid-row:3;gap:5px;margin-top:8px}.auta .vyb .ik{flex:0 1 34px;width:auto;min-width:0}
   .auta h3{font-size:18px}.auta p{font-size:15px}
   .detail.scena{--vrch:0px;--ovys:76vw;--obraz:100vw;--pas:56px;overflow:auto}
   .detail .obraz,.detail .panel,.detail .pas{position:relative;top:auto}
@@ -322,7 +327,7 @@ body::after,.detail::after{content:"";position:fixed;inset:0;z-index:2000;pointe
     <div class="d-miesto"><button type="button" class="sip" data-k="-1" aria-label="Predošlá miestnosť"><svg viewBox="0 0 16 16"><path d="M11.5 1L4 8l7.5 7z"/></svg></button><button type="button" class="hraj"></button><button type="button" class="sip" data-k="1" aria-label="Ďalšia miestnosť"><svg viewBox="0 0 16 16"><path d="M4.5 1L12 8l-7.5 7z"/></svg></button></div></div>
   <i class="rez"></i>
   <ol class="pas" id="d-izby"></ol>
-  <div class="panel"><h2 id="d-nazov"></h2><p id="d-typ"></p><p class="od" id="d-od"></p><div class="d-cena"></div><dl class="udaje"></dl><p class="d-pozn"></p><a class="tlac volaj" href="tel:+421949020025">Zavolať 0949 02 00 25</a><div class="d-plan"><img alt="Pôdorys karavanu"></div></div>
+  <div class="panel"><h2 id="d-nazov"></h2><p id="d-typ"></p><p class="od" id="d-od"></p><div class="d-cena"></div><ul class="vybava" aria-label="Výbava"></ul><dl class="udaje"></dl><p class="d-pozn"></p><a class="tlac volaj" href="tel:+421949020025">Zavolať 0949 02 00 25</a><div class="d-plan"><img alt="Pôdorys karavanu"></div></div>
   <button class="zavri" type="button">Zavrieť<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
 </dialog>
 
@@ -368,11 +373,28 @@ const subor=(k,n)=>'p/'+k+'-'+n+'.webp';
 const SRC=k=>window.OBR&&OBR[k]||'img/'+k;
 const $=(s,e=document)=>e.querySelector(s);
 
+// ---------------------------------------------------------------- ikonky výbavy (podľa pôvodnej stránky, prekreslené)
+// VYBAVA podľa sady fotiek: [lôžka, miesta, automat, TV a rádio]
+const VYBAVA={roller:[8,6,1,1],carado:[6,5,0,1],xgo69:[5,5,0,1],hb:[8,6,0,1],vb:[7,7,0,1],lmc:[6,6,0,1],boxer:[6,6,0,1],rimor35:[6,6,0,1],a70:[6,6,0,1],siena:[6,6,0,1],a68:[6,6,0,1],xgo95:[5,5,0,1],ahorn:[5,4,0,0]};
+const lucov=(n,f)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${i*360/n} 24 24)">${f}</g>`).join('');
+const IK={
+  lozka:n=>`<path d="M11 15v20M11 31h27M38 35v-7a3 3 0 0 0-3-3H20v6M11 25h9M20 25c0-4-4-6-9-5"/><text x="31" y="20">${n}</text>`,
+  miesta:n=>`<path d="M18 13h9v4h-9zM17 17h11l2 13H15zM20 30v-8h5v8M12 27l3 9h15l3-9"/><text x="36" y="20">${n}</text>`,
+  nafta:()=>'<path d="M15 36V14a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v22M12 36h20M18.5 16h7v5h-7zM29 22h2.5v8.5a2 2 0 0 0 4 0V19l-3-3.5M22 25.5c2 2.5 2.5 3.300 2.5 4.300a2.5 2.5 0 0 1-5 0c0-1 .5-1.800 2.5-4.300z"/>',
+  prevod:a=>a?'<path d="M24 25v5M15 36l2-6h14l2 6z"/><circle cx="24" cy="18" r="7"/><text x="24" y="21.6" class="m">A</text>':'<path d="M24 25v5M15 36l2-6h14l2 6zM20.5 15v6M24 15v6M27.5 15v3H20.5"/><circle cx="24" cy="18" r="7"/>',
+  klima:()=>lucov(6,'<path d="M24 24V11M20.8 13l3.2 3 3.2-3"/>'),
+  retaze:()=>'<g stroke-width="1.3"><circle cx="24" cy="24" r="12.5"/><circle cx="24" cy="24" r="7"/><circle cx="24" cy="24" r="1.6"/>'+lucov(5,'<path d="M24 22.4V17"/>')+lucov(8,'<path d="M22.3 17.2l3.4-5M25.7 17.2l-3.4-5"/>')+'</g>',
+  kurenie:()=>'<path d="M27 27.5V14a2.5 2.5 0 0 1 5 0v13.5a5 5 0 1 1-5 0zM29.5 19v11M35.5 14h3M35.5 18h3M35.5 22h3"/><circle cx="16" cy="20" r="3.6"/><path d="M16 12.5v1.5M16 26v1.5M8.5 20H10M22 20h1.5M10.700 14.700l1 1M20.300 24.300l1 1M10.700 25.300l1-1M20.300 15.700l1-1"/>',
+  tv:()=>'<path d="M12 17h24v15H12zM19 36h10M20 12l4 5 4-5"/><text x="24" y="27.800" class="m">TV</text>',
+  tempo:()=>'<path d="M14.5 33.5a13 13 0 1 1 19 0M24 26l-7-7M24 13.5V16M35.5 25H33M12.5 25H15M32.5 17l-1.800 1.800"/><circle cx="24" cy="26" r="2"/>'};
+const vybava=a=>{const[l,m,au,tv]=VYBAVA[a.f];
+  return[[IK.lozka(l),l+' lôžok'],[IK.miesta(m),m+(m<5?' miesta':' miest')],[IK.nafta(),'nafta'],[IK.prevod(au),au?'automat':'manuál'],[IK.klima(),'klimatizácia'],[IK.kurenie(),'kúrenie'],tv&&[IK.tv(),'TV a rádio'],[IK.tempo(),'tempomat'],[IK.retaze(),'snehové reťaze']].filter(Boolean)
+    .map(([o,t])=>[`<svg class="ik" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5"/>${o}</svg>`,t])};
 // ---------------------------------------------------------------- cenník
 {
   let dni=7,sez=0,bal=false; const ul=$('#auta'),out=$('.dni output');
   const eur=n=>n.toLocaleString('sk-SK')+' €';
-  ul.innerHTML=AUTA.map((a,i)=>`<li><img class="von" src="${SRC('v'+a.v+'.webp')}" alt="" loading="lazy" width="180" height="106"><div class="dnu"><img src="${SRC(subor(a.f,a.m))}" alt="" loading="lazy" width="132" height="88"><svg viewBox="0 0 15 17" aria-hidden="true"><path d="M0 0l15 8.5L0 17z"/></svg></div><div><h3><button type="button" aria-haspopup="dialog" data-i="${i}">${a.n}</button></h3><p>${a.t}</p></div><div class="cena"></div></li>`).join('');
+  ul.innerHTML=AUTA.map((a,i)=>`<li><img class="von" src="${SRC('v'+a.v+'.webp')}" alt="" loading="lazy" width="180" height="106"><div class="dnu"><img src="${SRC(subor(a.f,a.m))}" alt="" loading="lazy" width="132" height="88"><svg viewBox="0 0 15 17" aria-hidden="true"><path d="M0 0l15 8.5L0 17z"/></svg></div><div><h3><button type="button" aria-haspopup="dialog" data-i="${i}">${a.n}</button></h3><p>${a.t}</p></div><div class="vyb" role="img" aria-label="Výbava: ${vybava(a).map(v=>v[1]).join(', ')}">${vybava(a).map(v=>v[0]).join('')}</div><div class="cena"></div></li>`).join('');
   const suma=a=>a.c[sez]?`<b>${eur(a.c[sez]*dni+80+(bal?70:0))}</b>`:'';
   window.cenaAuta=a=>{const o=['v lete','na jar a na jeseň','v zime'][sez];
     return a.c[sez]?`${suma(a)}<span>${dni} ${dni<5?'dni':'dní'} ${o}, ${a.c[sez]} € na deň a servis 80 €${bal?', výbava 70 €':''}</span>`:'<b>Cena po telefóne</b><span>Na zimu majiteľ cenu neuvádza</span>'};
@@ -410,9 +432,14 @@ const KRAJE=(()=>{
   const kruh=(x,y,r)=>{const p=new Path2D();p.arc(x,y,r,0,7);return p},obd=(x,y,w,h)=>{const p=new Path2D();p.rect(x,y,w,h);return p};
   const mrak=(x,y,r)=>spolu([kruh(x,y-r*.35,r*.75),kruh(x-r*.95,y,r*.5),kruh(x+r*.9,y,r*.55),(()=>{const p=new Path2D();p.roundRect(x-r*1.45,y-r*.05,r*2.95,r*.6,r*.3);return p})()]);
   const strom=(x,y,h)=>{const t=h*.05,l=[obd(x-t/2,y-h*.94,t,h*.94)];for(let k=0;k<4;k++){const v=y-h+k*h*.2,w=h*(.13+k*.045),d=w*.95,o=h*.095;l.push(body([[x,v],[x+w,v+d],[x+w,v+d+o],[x,v+o],[x-w,v+d+o],[x-w,v+d]]))}return spolu(l)};
-  const palma=(x,y,h,n)=>{const X=x+n*h*.22,Y=y-h,l=[(()=>{const p=new Path2D();p.moveTo(x-h*.035,y);p.quadraticCurveTo(x+n*h*.02,y-h*.5,X-h*.015,Y);p.lineTo(X+h*.015,Y);p.quadraticCurveTo(x+n*h*.09+h*.03,y-h*.5,x+h*.045,y);p.closePath();return p})()];
-    for(const[u,r]of[[-2.95,.5],[-2.35,.5],[-1.75,.4],[-1.15,.44],[-.55,.5],[.05,.5]]){const c=Math.cos(u),q=Math.sin(u),R=h*r,ex=X+c*R,ey=Y+q*R*.62+h*.17,mx=X+c*R*.55,my=Y+q*R-h*.06,p=new Path2D();p.moveTo(X,Y);p.quadraticCurveTo(mx,my-h*.05,ex,ey);p.quadraticCurveTo(mx,my+h*.1,X,Y);p.closePath();l.push(p)}return spolu(l)};
-  const L=(p,den,noc,f)=>({p,den,noc,f}),C='#0b0b0b';
+  const palma=(x,y,h,n)=>{const X=x+n*h*.22,Y=y-h,l=[],kmen=(()=>{const p=new Path2D();p.moveTo(x-h*.035,y);p.quadraticCurveTo(x+n*h*.02,y-h*.5,X-h*.015,Y);p.lineTo(X+h*.015,Y);p.quadraticCurveTo(x+n*h*.09+h*.03,y-h*.5,x+h*.045,y);p.closePath();return p})();
+    for(const[u,r]of[[-2.95,.5],[-2.35,.5],[-1.75,.4],[-1.15,.44],[-.55,.5],[.05,.5]]){const c=Math.cos(u),q=Math.sin(u),R=h*r,ex=X+c*R,ey=Y+q*R*.62+h*.17,mx=X+c*R*.55,my=Y+q*R-h*.06,p=new Path2D();p.moveTo(X,Y);p.quadraticCurveTo(mx,my-h*.05,ex,ey);p.quadraticCurveTo(mx,my+h*.1,X,Y);p.closePath();l.push(p)}return{kmen,l,x,y,h,X,Y}};
+  const L=(p,den,noc,f,zije)=>({p,den,noc,f,zije}),C='#0b0b0b';
+  // pohyb: oblaky plávajú zľava doprava a vrátia sa spoza okraja, koleso sa točí, palmy sa kolíšu vo vetre (c = sekundy)
+  const oblak=(x,y,r,v,den,noc,f)=>L(mrak(0,y,r),den,noc,f,(g,p,c)=>{g.translate(((x+c*v+1000)%3500+3500)%3500-1000,0);g.fill(p)});
+  const toc=(x,y)=>(g,p,c)=>{g.translate(x,y);g.rotate(c*.11);g.translate(-x,-y);g.fill(p)};
+  const vietor=(g,P,c)=>P.forEach((q,n)=>{const f=c*1.1+n*1.7,k=.022*Math.sin(f)+.01*Math.sin(f*2.3);g.save();g.translate(q.x,q.y);g.transform(1,0,-k,1,0,0);g.translate(-q.x,-q.y);g.fill(q.kmen);
+    q.l.forEach((l,i)=>{g.save();g.translate(q.X,q.Y);g.rotate(k*1.6+.05*Math.sin(f*1.5+i*.9));g.translate(-q.X,-q.Y);g.fill(l);g.restore()});g.restore()});
   // hory
   const hory=body([[-900,700],[-900,470],[-640,300],[-420,470],[-160,330],[40,450],[300,205],[560,470],[760,400],[900,480],[1210,58],[1500,470],[1640,350],[1860,500],[2140,290],[2500,520],[2500,700]]),
     snehy=spolu([body([[1210,58],[1278,155],[1250,142],[1228,184],[1204,148],[1176,186],[1158,142],[1136,158]]),body([[300,205],[345,252],[326,248],[308,276],[290,246],[268,258],[258,244]])]),
@@ -427,18 +454,18 @@ const KRAJE=(()=>{
   const mesiac=(x,y,r)=>{const p=new Path2D();p.arc(x,y,r,-1.95,1.95);p.arc(x-r*.62,y,r*.94,1.42,-1.42,true);p.closePath();return p};
   // more
   const duna=(()=>{const p=new Path2D();p.moveTo(-900,702);p.lineTo(-900,470);p.bezierCurveTo(-500,400,-250,420,60,500);p.bezierCurveTo(400,590,620,560,850,470);p.bezierCurveTo(1100,370,1350,350,1600,420);p.bezierCurveTo(1900,500,2200,430,2500,470);p.lineTo(2500,702);p.closePath();return p})();
-  const palmy=spolu([palma(1340,395,300,1),palma(1500,410,210,-1),palma(60,515,230,-1),palma(150,540,160,1),palma(-420,440,250,1),palma(2050,470,260,-1)]);
+  const palmy=([palma(1340,395,300,1),palma(1500,410,210,-1),palma(60,515,230,-1),palma(150,540,160,1),palma(-420,440,250,1),palma(2050,470,260,-1)]);
   const vlny=(()=>{const p=new Path2D();p.moveTo(-900,702);p.lineTo(-900,668);for(let x=-900;x<2500;x+=130){p.bezierCurveTo(x+30,672,x+52,612,x+92,612);p.bezierCurveTo(x+122,612,x+126,642,x+100,642);p.bezierCurveTo(x+92,668,x+112,670,x+130,668)}p.lineTo(2500,702);p.closePath();return p})();
   const slnecnik=(x,y,r)=>{const l=[[],[]];for(let i=0;i<6;i++){const u=Math.PI+i*Math.PI/6,v=u+Math.PI/6,p=new Path2D();p.moveTo(x,y-r*.95);p.lineTo(x+Math.cos(u)*r,y+Math.abs(Math.cos(u))*r*.08);p.lineTo(x+Math.cos(v)*r,y+Math.abs(Math.cos(v))*r*.08);p.closePath();l[i%2].push(p)}return l.map(spolu)};
   const[s1,s2]=slnecnik(420,520,105);
   return[
-    {den:'#a7cf0e',noc:'#2a360a',zem:['#a7cf0e','#2a360a'],v:[L(spolu([mrak(230,110,62),mrak(800,78,50),mrak(1480,190,58),mrak(-350,150,60)]),'#ffffff','#55634a',.03),L(hory,C,'#080a04',.06),L(snehy,'#ffffff','#8c9484',.06),L(stromy,'#a7cf0e','#2a360a',.06),L(kopec,'#a7cf0e','#2a360a',.12)]},
-    {den:'#ee6e3f',noc:'#4d2012',zem:['#ee6e3f','#4d2012'],v:[L(koleso,'#ffffff','#b98f80',.03),L(mesiac(1385,-12+75,52),C,'#ffffff',.03),L(domy,C,'#0b0706',.07),L(okna(false),'#ee6e3f','#4d2012',.07),L(okna(true),'#ffffff','#ffd88a',.07)]},
-    {den:'#69c0ee',noc:'#143449',zem:['#69c0ee','#143449'],v:[L(kruh(300,170,128),'#ffffff','#dfe6ea',.03),L(mrak(930,95,46),'#ffffff','#4c6675',.04),L(palmy,C,'#04080b',.07),L(duna,C,'#04080b',.07),L(s1,'#ffffff','#6d7d86',.07),L(s2,'#69c0ee','#2d5e7c',.07),L(obd(417,520,6,92),'#69c0ee','#2d5e7c',.07),L(vlny,'#69c0ee','#143449',.12)]}]})();
-function kresliKraj(g,n,W,zem,noc,posun,stred=800){
+    {den:'#a7cf0e',noc:'#2a360a',zem:['#a7cf0e','#2a360a'],v:[...[[230,110,62,11],[800,78,50,8],[1480,190,58,10],[-350,150,60,9],[2150,120,54,9]].map(o=>oblak(...o,'#ffffff','#55634a',.03)),L(hory,C,'#080a04',.06),L(snehy,'#ffffff','#8c9484',.06),L(stromy,'#a7cf0e','#2a360a',.06),L(kopec,'#a7cf0e','#2a360a',.12)]},
+    {den:'#ee6e3f',noc:'#4d2012',zem:['#ee6e3f','#4d2012'],v:[L(koleso,'#ffffff','#b98f80',.03,toc(250,235)),L(mesiac(985,98,52),C,'#ffffff',.03),L(domy,C,'#0b0706',.07),L(okna(false),'#ee6e3f','#4d2012',.07),L(okna(true),'#ffffff','#ffd88a',.07)]},
+    {den:'#69c0ee',noc:'#143449',zem:['#69c0ee','#143449'],v:[L(kruh(300,170,128),'#ffffff','#dfe6ea',.03),...[[930,95,46,9],[-150,70,40,7],[2000,130,50,8]].map(o=>oblak(...o,'#ffffff','#4c6675',.04)),L(palmy,C,'#04080b',.07,vietor),L(duna,C,'#04080b',.07),L(s1,'#ffffff','#6d7d86',.07),L(s2,'#69c0ee','#2d5e7c',.07),L(obd(417,520,6,92),'#69c0ee','#2d5e7c',.07),L(vlny,'#69c0ee','#143449',.12)]}]})();
+function kresliKraj(g,n,W,zem,noc,posun,stred=800,cas=0){
   const K=KRAJE[n],s=Math.max(zem/700,W/1750);g.fillStyle=mix(K.den,K.noc,noc);g.fillRect(-W,-zem*2,W*3,zem*3+3);
   if(noc>0){g.fillStyle='#fff';for(const h of HVIEZDY){g.globalAlpha=noc*(.3+.6*h[2]);const r=1+h[2]*1.2;g.fillRect(h[0]*W,h[1]*zem*1.2,r,r)}g.globalAlpha=1}
-  for(const v of K.v){g.save();g.translate(W/2-stred*s-posun*v.f,zem-700*s);g.scale(s,s);g.fillStyle=mix(v.den,v.noc,noc);g.fill(v.p);g.restore()}
+  for(const v of K.v){g.save();g.translate(W/2-stred*s-posun*v.f,zem-700*s);g.scale(s,s);g.fillStyle=mix(v.den,v.noc,noc);if(v.zije)v.zije(g,v.p,cas);else g.fill(v.p);g.restore()}
 }
 
 // kolesá v pixeloch fotky auta: disk zadný a predný [stred x, y, polomer x, y], dotyk zadného a predného kolesa so zemou, vzdialené predné koleso (pri fotke spredu-zboku)
@@ -467,7 +494,7 @@ const ZIARA=ziara([[0,'rgba(255,240,170,.95)'],[.3,'rgba(255,226,120,.5)'],[1,'r
 
 function Platno(platno){
   const g=platno.getContext('2d',{alpha:false});let W=0,H=0,D=1,a=null;
-  const P={treba:true,kraj:0,svetla:0};let poradie=0;PLATNA.push(P);
+  const P={treba:true,kraj:0,svetla:0,cas:0};let poradie=0;PLATNA.push(P);
   P.nastav=x=>{a=x;P.kraj=kraj(AUTA.indexOf(x));P.n=SADY[x.f].length;P.auto=obrazok('p/auto-'+x.a[0]+'.webp');P.izby=SADY[x.f].map((_,i)=>obrazok(subor(x.f,i)));
     [P.auto,...P.izby].forEach(i=>{if(!ok(i))i.addEventListener('load',()=>{P.treba=true},{once:true})});P.treba=true;uvolni();
     const moje=++poradie,praca=[()=>rozbal(P.auto),()=>nocne(P.auto),()=>disky(P.auto),...P.izby.flatMap((i,k)=>[()=>rozbal(i),...new Set([P.typ(k),k?P.typ(k-1):'z',...(k===P.n-1?['z']:[])])].map(x=>typeof x==='function'?x:()=>smuha(i,x)))];
@@ -490,7 +517,7 @@ function Platno(platno){
     const x=-(w-W)*(w>W*1.16*z?lin(.3,.7,o):.5),y=-(h-H)*.5,A=g.globalAlpha;
     g.globalAlpha=A*alfa;g.drawImage(zdroj(im),x,y,w,h);if(sila>0){g.globalAlpha=A*alfa*sila;g.drawImage(smuha(im,smer),x,y,w,h)}g.globalAlpha=A};
   const krajina=(noc,posun,zem,sk=0)=>{
-    const Z=KRAJE[P.kraj];kresliKraj(g,P.kraj,W,zem,noc,posun);
+    const Z=KRAJE[P.kraj];kresliKraj(g,P.kraj,W,zem,noc,posun,800,P.cas);
     // krajnica a cesta: sklon podľa toho, ako na fotke stojí auto
     const V=H-zem,X0=-W*.6,X1=W*1.6,c=(k,y0,f)=>zem+V*y0+sk*f*(k-W*.5),pas=(y0,f,y1,f1)=>{g.beginPath();g.moveTo(X0,c(X0,y0,f));g.lineTo(X1,c(X1,y0,f));g.lineTo(X1,c(X1,y1,f1));g.lineTo(X0,c(X0,y1,f1));g.fill()};
     g.fillStyle=mix(Z.zem[0],Z.zem[1],noc);g.fillRect(X0,zem-1,X1-X0,H*3);
@@ -518,6 +545,8 @@ function Platno(platno){
   // stojace auto po príchode dvakrát blikne a potom to každých 7 až 12 sekúnd zopakuje
   P.blikaj=(t,stoji)=>{let s=0;if(!stoji)P.blik=0;else{if(!P.blik)P.blik=t+450;const u=t-P.blik;if(u>=0)s=Math.max(usek(0,50,u)*(1-usek(130,260,u)),usek(340,390,u)*(1-usek(520,760,u)));if(u>800)P.blik=t+7000+Math.random()*5000}
     if(s!==P.svetla){P.svetla=s;P.treba=true}};
+  // krajina žije, len keď je ju vidno; stačí 30 obrázkov za sekundu
+  P.zije=(t,vidno)=>{if(vidno&&t/1000-P.cas>.028){P.cas=t/1000;P.treba=true}};
   // auto zvonku; e = 0 celé auto … 1 tesne pri dverách, noc 0–1, dx = posun v šírkach obrazu
   P.zvonku=(e,noc=0,dx=0)=>{
     const im=P.auto,[,fx,fy,smer]=a.a,z=lg(1,smer?6.5:5,e),uzky=W<700,zem=H*(uzky?.58:.7),K=KOLESA[a.a[0]],sk=K?(K[3][1]-K[2][1])/(K[3][0]-K[2][0]):0;
@@ -594,7 +623,7 @@ if(!POKOJ)(()=>{
     if(r.bottom>0){P.rozmer();
       if(prichod<1&&ok(P.auto)){start=start||t;prichod=1-Math.pow(1-Math.min(1,(t-start)/2300),3);P.treba=true}
       const d=ciel()-v;if(Math.abs(d)>.0005){v+=d*(1-Math.exp(-dt*8.5));P.treba=true}else if(d){v+=d;P.treba=true}
-      P.blikaj(t,prichod>=1&&v<.3);
+      P.blikaj(t,prichod>=1&&v<.3);P.zije(t,v<E||v>X);
       if(P.treba){P.treba=false;kresli()}}
     requestAnimationFrame(krok);
   }
@@ -618,7 +647,7 @@ const otvorDetail=(()=>{
   function krok(ted){
     if(!okno.open)return;raf=requestAnimationFrame(krok);P.rozmer();
     if(pr<1&&ok(P.auto)){prz=prz||ted;pr=POKOJ?1:Math.min(1,(ted-prz)/2100);P.treba=true}
-    P.blikaj(ted,!POKOJ&&pr>=1&&cur<0&&ted-t0>1200);
+    P.blikaj(ted,!POKOJ&&pr>=1&&cur<0&&ted-t0>1200);P.zije(ted,!POKOJ&&cur<0);
     const q=usek(0,SVIH*(pred<0||cur<0?1.7:1),ted-t0),l=POKOJ?.5:med(0,1,(ted-od)/(DRZI+800));
     if(ted-od<DRZI+850||ted-t0<SVIH*1.8||P.treba){P.treba=false;P.zaciatok();
       if(q<1&&pred!==cur)P.presun(pred,cur,q,kmit,l);else if(cur<0)P.zvonku(0,0,-Math.pow(1-pr,3)*1.15*a.a[3]);else P.izba(cur,l)}
@@ -626,6 +655,7 @@ const otvorDetail=(()=>{
   }
   function otvor(i){
     a=AUTA[i];$('#d-nazov').innerHTML=meno(a);$('#d-typ').textContent=a.t;$('#d-od').innerHTML=odCeny(a);okno.dataset.kraj=kraj(i);$('.d-cena').innerHTML=cenaAuta(a);
+    $('.vybava').innerHTML=vybava(a).map(([o,t])=>`<li>${o}<span>${t}</span></li>`).join('');
     $('.udaje').innerHTML=a.u.map(u=>`<div><dt>${u[0]}</dt><dd>${u[1].replace(/(\d) (cm|m|l|kg|PS)\b/g,'$1\u00a0$2').replace(/ × /g,'\u00a0×\u00a0').replace('3 500','3\u00a0500').replace('skupiny B','skupiny\u00a0B')}</dd></div>`).join('');
     const p=!BEZ_PLANU.includes(a.f);$('.d-plan').hidden=!p;if(p)$('.d-plan img').src=SRC('p/'+a.f+'-plan.webp');
     $('.d-pozn').textContent=a.p||'';$('.d-pozn').hidden=!a.p;
