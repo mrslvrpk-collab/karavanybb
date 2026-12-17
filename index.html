@@ -179,12 +179,27 @@ html:has(dialog[open]){overflow:hidden}
 .d-cena span{color:#d2d2d2}
 .vybava{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}
 .vybava li{display:grid;justify-items:center;gap:6px;text-align:center;font-size:14px;line-height:1.2}.vybava .ik{width:50px;height:50px;color:var(--akc)}
+.panel .volaj a{font-weight:900;font-size:18px;text-decoration:none;white-space:nowrap;border:2px solid #666;border-radius:12px;padding:13px 18px 11px}.panel .volaj a:hover{border-color:#fff}.panel .volaj .tlac{flex:1 0 auto;justify-content:center}
+.model .dop{margin-left:24px}.auta .dop{all:unset;position:relative;z-index:1;cursor:pointer;display:block;width:fit-content;margin:7px 0 0 auto;font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}.auta .dop:focus-visible{outline:3px solid var(--fok);outline-offset:4px}.auta .dop:hover{text-decoration-thickness:4px}
+/* dopyt: vľavo vybraný karavan v farbe svojej krajiny, vpravo formulár */
+.dopyt{width:min(960px,calc(100vw - 40px));max-height:calc(100dvh - 40px);margin:auto;padding:0;border:0;border-radius:18px;overflow:auto;background:#fff;color:var(--text)}
+.dopyt[open]{display:grid;grid-template-columns:minmax(0,38%) 1fr}.dopyt::backdrop{background:rgba(0,0,0,.72)}
+.dp-auto{background:var(--akc);color:#0b0b0b;padding:30px 28px;display:flex;flex-direction:column;align-items:flex-start}.dp-auto img{width:100%;height:auto;margin:10px 0 18px}.dp-auto>b{font-size:25px;line-height:1.12;letter-spacing:-.01em}.dp-auto>span{margin-top:4px}
+.dp-cena{margin-top:auto;padding-top:26px;line-height:1.35}.dp-cena b{display:block;font-size:46px;line-height:1.05;letter-spacing:-.02em}
+.dopyt form,.dp-hotovo{padding:28px 32px 30px;display:grid;gap:14px;align-content:start}.dp-hotovo[hidden],.dopyt form[hidden]{display:none}.dopyt h2{font-size:32px;padding-right:44px}
+.dopyt label{display:grid;gap:4px;font-size:15px;min-width:0}.dopyt .dva{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dopyt input:not([type=checkbox]),.dopyt select,.dopyt textarea{font:inherit;font-size:17px;width:100%;min-width:0;min-height:48px;padding:10px 12px 8px;border:2px solid #767676;border-radius:10px;background:#fff;color:var(--text);-webkit-appearance:none;appearance:none}
+.dopyt select{padding-right:40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230b0b0b' stroke-width='2'/%3E%3C/svg%3E") right 14px center/12px no-repeat}
+.dopyt textarea{resize:vertical;display:block}.dopyt .zle{border-color:#b3261e!important}.dp-chyba{color:#b3261e;font-weight:900}.dp-chyba:empty,.dp-pozn:empty{display:none}.dp-pozn{color:var(--tlm);font-size:15px;margin-top:-6px}
+.dopyt .balik{display:flex;align-items:center;gap:10px;font-size:16px}.dopyt .tlac{justify-content:center;background:#0b0b0b;color:#fff}.dopyt .tlac:hover{background:#333}
+.dp-hotovo:focus{outline:0}.dp-hotovo dl div{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:8px 0 7px;border-bottom:1px solid var(--ciara)}.dp-hotovo dt{color:var(--tlm)}.dp-hotovo dd{margin:0;overflow-wrap:anywhere}
+.dp-zavri{position:absolute;right:14px;top:14px;width:44px;height:44px;border:0;border-radius:10px;background:#0b0b0b;cursor:pointer;display:grid;place-items:center}.dp-zavri svg{width:15px;stroke:#fff;stroke-width:2.5;fill:none}
 .udaje{margin:16px 0 0;border-top:2px solid #4a4a4a}
 .udaje div{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:7px 0 6px;border-bottom:1px solid #333;line-height:1.32;font-size:16px}
 .udaje dt{color:#bdbdbd}
 .udaje dd{margin:0;font-variant-numeric:tabular-nums}
 .d-pozn{margin-top:12px;font-size:14.5px;line-height:1.4;color:#bdbdbd}
-.panel .volaj{margin-top:18px;align-self:stretch;justify-content:center;position:sticky;bottom:18px;z-index:1;box-shadow:0 18px 0 var(--noc),0 -10px 0 var(--noc)}
+.panel .volaj{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--noc);margin-top:18px;align-self:stretch;justify-content:center;position:sticky;bottom:18px;z-index:1;box-shadow:0 18px 0 var(--noc),0 -10px 0 var(--noc)}
 .d-plan{margin:18px 0 24px;background:#fff;border-radius:10px;padding:10px}
 .d-plan img{display:block;width:100%;height:auto;max-height:130px;object-fit:contain}
 .detail .pas li{flex:1 0 auto}
@@ -209,7 +224,8 @@ html:has(dialog[open]){overflow:hidden}
   .uvod .tlac,.zaver .tlac{margin-top:14px;width:100%;justify-content:center}
   .kde h2{font-size:30px;min-height:0}
   .model{padding:10px 0 12px;display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:center}
-  .model .od{grid-column:1;font-size:46px;margin:5px 0 4px}.model>span{grid-column:1/3;font-size:15px}.model button{grid-column:2;grid-row:1/3;margin:0}
+  .model .dop{margin:0}.dopyt{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0}.dopyt[open]{grid-template-columns:1fr;grid-template-rows:auto 1fr}.dp-auto{display:grid;grid-template-columns:128px 1fr;gap:0 16px;align-items:center;padding:14px 66px 12px var(--okraj)}.dp-auto img{margin:0;grid-row:1/4}.dp-auto>b{font-size:18px;align-self:end}.dp-auto>span{font-size:15px;margin:0}.dp-cena{grid-column:2;margin:0;padding:0;font-size:14px}.dp-cena b{font-size:26px}.dopyt form,.dp-hotovo{padding:20px var(--okraj) 34px}.dopyt h2{font-size:26px;padding-right:0}
+  .model .od{grid-column:1;font-size:46px;margin:5px 0 4px}.model>span{grid-column:1;font-size:15px}.model button{grid-column:2;grid-row:1/3;margin:0}.model .dop{grid-row:3}
   @media (max-height:700px){.kde ol{display:none}}
   .pas li{flex:none}.pas button{padding:4px 9px 2px;font-size:13px;gap:4px}.pas img{width:86px;height:46px}
   .volby{position:static;gap:12px 18px}
@@ -245,7 +261,7 @@ html:has(dialog[open]){overflow:hidden}
 @media (prefers-reduced-motion:reduce){.napis,.detail[open]{animation:none}}
 </style>
 <style>/* VODOTLAC: náhľad, po objednaní celý blok vymazať */
-body::after,.detail::after{content:"";position:fixed;inset:0;z-index:2000;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='380'%3E%3Cg font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='30' letter-spacing='1' fill='%23fff' fill-opacity='.26' stroke='%23000' stroke-opacity='.2' stroke-width='1.6' paint-order='stroke'%3E%3Ctext x='20' y='180' transform='rotate(-24 20 180)'%3EN%C3%81H%C4%BDAD firmovka.sk%3C/text%3E%3Ctext x='250' y='370' transform='rotate(-24 250 370)'%3EN%C3%81H%C4%BDAD firmovka.sk%3C/text%3E%3C/g%3E%3C/svg%3E") 0 0/560px 380px}
+body::after,.detail::after,.dopyt::after{content:"";position:fixed;inset:0;z-index:2000;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='380'%3E%3Cg font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='30' letter-spacing='1' fill='%23fff' fill-opacity='.26' stroke='%23000' stroke-opacity='.2' stroke-width='1.6' paint-order='stroke'%3E%3Ctext x='20' y='180' transform='rotate(-24 20 180)'%3EN%C3%81H%C4%BDAD firmovka.sk%3C/text%3E%3Ctext x='250' y='370' transform='rotate(-24 250 370)'%3EN%C3%81H%C4%BDAD firmovka.sk%3C/text%3E%3C/g%3E%3C/svg%3E") 0 0/560px 380px}
 @media (max-width:760px){body::after,.detail::after{background-size:400px 271px}}
 </style>
 </head>
@@ -271,7 +287,7 @@ body::after,.detail::after{content:"";position:fixed;inset:0;z-index:2000;pointe
         <div class="kde"><h2><span class="napis"></span></h2><ol id="miesta"></ol></div>
         <div class="zaver"><h2>Kam vyrazíte?</h2><a class="tlac" href="#cennik">Vybrať karavan</a></div>
       </div>
-      <div class="model"><b></b><p class="od"></p><span></span><button type="button" id="udaje">Údaje a cena</button></div>
+      <div class="model"><b></b><p class="od"></p><span></span><button type="button" id="udaje">Údaje a cena</button><button type="button" class="dop" data-d="0">Poslať dopyt</button></div>
     </div>
     <ol class="fotky" id="fotky"></ol>
     <ul class="pas" id="pas" aria-label="Vyberte karavan"></ul>
@@ -315,6 +331,7 @@ body::after,.detail::after{content:"";position:fixed;inset:0;z-index:2000;pointe
 <section class="kontakt" id="kontakt"><div class="kfoto"><img src="img/p/kontakt-1.webp" alt="" width="1920" height="1440" loading="lazy"><img class="druha" src="img/p/kontakt-0.webp" alt="" width="1920" height="1440" loading="lazy"></div><div class="sirka"><div class="ktext">
   <h2>Zavolajte a termín overíme</h2>
   <a class="cislo" href="tel:+421949020025">0949 02 00 25</a>
+  <button type="button" class="tlac" data-d="">Poslať dopyt na termín</button>
   <svg class="logo velke" viewBox="-2 0 909 129" fill="currentColor" aria-hidden="true"><use href="#logo"/></svg>
   <address>Mgr. Peter Záchenský<br>Muškátová 11, 974 01 Banská Bystrica</address>
   <small>Návrh novej stránky. Ceny a podmienky sú z karavanybb.sk zo 17. 12. 2026. Fotky áut zvonku sú upravené na jednotný vzhľad, skutočné auto sa môže v detailoch líšiť.</small>
@@ -327,8 +344,26 @@ body::after,.detail::after{content:"";position:fixed;inset:0;z-index:2000;pointe
     <div class="d-miesto"><button type="button" class="sip" data-k="-1" aria-label="Predošlá miestnosť"><svg viewBox="0 0 16 16"><path d="M11.5 1L4 8l7.5 7z"/></svg></button><button type="button" class="hraj"></button><button type="button" class="sip" data-k="1" aria-label="Ďalšia miestnosť"><svg viewBox="0 0 16 16"><path d="M4.5 1L12 8l-7.5 7z"/></svg></button></div></div>
   <i class="rez"></i>
   <ol class="pas" id="d-izby"></ol>
-  <div class="panel"><h2 id="d-nazov"></h2><p id="d-typ"></p><p class="od" id="d-od"></p><div class="d-cena"></div><ul class="vybava" aria-label="Výbava"></ul><dl class="udaje"></dl><p class="d-pozn"></p><a class="tlac volaj" href="tel:+421949020025">Zavolať 0949 02 00 25</a><div class="d-plan"><img alt="Pôdorys karavanu"></div></div>
+  <div class="panel"><h2 id="d-nazov"></h2><p id="d-typ"></p><p class="od" id="d-od"></p><div class="d-cena"></div><ul class="vybava" aria-label="Výbava"></ul><dl class="udaje"></dl><p class="d-pozn"></p><div class="volaj"><button type="button" class="tlac" data-d="0">Poslať dopyt</button><a href="tel:+421949020025">0949 02 00 25</a></div><div class="d-plan"><img alt="Pôdorys karavanu"></div></div>
   <button class="zavri" type="button">Zavrieť<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
+</dialog>
+
+<dialog class="dopyt" id="dopyt" aria-labelledby="dp-nadpis">
+  <div class="dp-auto"><img alt="" width="360" height="212"><b></b><span></span><div class="dp-cena" aria-live="polite"></div></div>
+  <form novalidate>
+    <h2 id="dp-nadpis">Dopyt na karavan</h2>
+    <label>Karavan<select name="auto"></select></label>
+    <div class="dva"><label>Od<input type="date" name="od" required></label><label>Do<input type="date" name="do" required></label></div>
+    <p class="dp-pozn" id="dp-min"></p>
+    <label class="balik"><input type="checkbox" name="bal">Riad, stôl, stoličky a gril za 70 €</label>
+    <div class="dva"><label>Meno a priezvisko<input name="meno" autocomplete="name" required></label><label>Telefón<input name="tel" type="tel" autocomplete="tel" required></label></div>
+    <label>E-mail<input name="mail" type="email" autocomplete="email" required></label>
+    <label>Poznámka<textarea name="pozn" rows="2" placeholder="Počet osôb, kam cestujete"></textarea></label>
+    <p class="dp-chyba" role="alert"></p>
+    <button class="tlac">Odoslať dopyt</button>
+  </form>
+  <div class="dp-hotovo" hidden tabindex="-1"><h2>Takto vám dopyt príde na e-mail</h2><dl></dl><p>Toto je náhľad, dopyt sa nikam neodoslal. Po spustení stránky príde majiteľovi a zákazník dostane potvrdenie.</p><button type="button" class="tlac">Späť na karavany</button></div>
+  <button class="dp-zavri" type="button" aria-label="Zavrieť"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
 </dialog>
 
 <script>
@@ -373,6 +408,9 @@ const subor=(k,n)=>'p/'+k+'-'+n+'.webp';
 const SRC=k=>window.OBR&&OBR[k]||'img/'+k;
 const $=(s,e=document)=>e.querySelector(s);
 
+// najnižšia denná cena z troch sezón; krajina na pozadí sa strieda: 0 hory, 1 mesto, 2 more
+const odEur=a=>Math.min(...a.c.filter(Boolean)),odCeny=a=>`<i>od</i>${odEur(a)}\u00a0€<i>na deň</i>`,kraj=i=>(i+2)%3;
+AUTA.sort((a,b)=>odEur(b)-odEur(a)||b.c[0]-a.c[0]);   // od najdrahšieho
 // ---------------------------------------------------------------- ikonky výbavy (podľa pôvodnej stránky, prekreslené)
 // VYBAVA podľa sady fotiek: [lôžka, miesta, automat, TV a rádio]
 const VYBAVA={roller:[8,6,1,1],carado:[6,5,0,1],xgo69:[5,5,0,1],hb:[8,6,0,1],vb:[7,7,0,1],lmc:[6,6,0,1],boxer:[6,6,0,1],rimor35:[6,6,0,1],a70:[6,6,0,1],siena:[6,6,0,1],a68:[6,6,0,1],xgo95:[5,5,0,1],ahorn:[5,4,0,0]};
@@ -398,18 +436,16 @@ const vybava=a=>{const[l,m,au,tv]=VYBAVA[a.f];
   const suma=a=>a.c[sez]?`<b>${eur(a.c[sez]*dni+80+(bal?70:0))}</b>`:'';
   window.cenaAuta=a=>{const o=['v lete','na jar a na jeseň','v zime'][sez];
     return a.c[sez]?`${suma(a)}<span>${dni} ${dni<5?'dni':'dní'} ${o}, ${a.c[sez]} € na deň a servis 80 €${bal?', výbava 70 €':''}</span>`:'<b>Cena po telefóne</b><span>Na zimu majiteľ cenu neuvádza</span>'};
+  const dop=i=>`<button type="button" class="dop" data-d="${i}">Poslať dopyt</button>`;
   const kresli=()=>{
     out.textContent=dni+(dni<5?' dni':' dní');
     [...ul.children].forEach((li,i)=>{const c=AUTA[i].c[sez];li.classList.toggle('nie',!c);
-      li.lastChild.innerHTML=c?`<b>${c} €<i>na deň</i></b><small>spolu ${suma(AUTA[i]).slice(3,-4)} za ${dni} ${dni<5?'dni':'dní'}</small>`:'<small>Na zimu cena po telefóne</small>'});
+      li.lastChild.innerHTML=c?`<b>${c} €<i>na deň</i></b><small>spolu ${suma(AUTA[i]).slice(3,-4)} za ${dni} ${dni<5?'dni':'dní'}</small>${dop(i)}`:'<small>Na zimu cena po telefóne</small>'+dop(i)});
   };
   document.querySelectorAll('.sezony input').forEach(i=>i.onchange=()=>{sez=+i.value;kresli()});
   document.querySelectorAll('.dni button').forEach(b=>b.onclick=()=>{dni=Math.min(60,Math.max(3,dni+ +b.dataset.d));kresli()});
   $('#vsetko').onchange=e=>{bal=e.target.checked;kresli()}; kresli();
 }
-// najnižšia denná cena z troch sezón; krajina na pozadí sa strieda: 0 hory, 1 mesto, 2 more
-const odEur=a=>Math.min(...a.c.filter(Boolean)),odCeny=a=>`<i>od</i>${odEur(a)}\u00a0€<i>na deň</i>`,kraj=i=>(i+2)%3;
-AUTA.sort((a,b)=>odEur(b)-odEur(a)||b.c[0]-a.c[0]);   // od najdrahšieho
 const UVODNY=0; // karavan v prehliadke po otvorení stránky
 const POKOJ=document.body.classList.contains('pokoj');
 const med=(a,b,x)=>Math.min(b,Math.max(a,x)),lin=(a,b,t)=>a+(b-a)*t,lg=(a,b,t)=>a*Math.pow(b/a,t),usek=(a,b,x)=>med(0,1,(x-a)/(b-a));
@@ -578,13 +614,40 @@ let vybrany=UVODNY;
   $('#pas').innerHTML=AUTA.map((x,i)=>`<li><button type="button" data-i="${i}"><img src="${SRC('v'+x.v+'.webp')}" alt="" width="104" height="56">${x.s}<b>od ${odEur(x)} €</b></button></li>`).join('');
 }
 const meno=a=>a.n.replace(/(A-\d+|\d+ G|\d+ (?:VB|HB)|T334 S)/,'<span style="white-space:nowrap">$1</span>');
-const popisModelu=()=>{const a=AUTA[vybrany];$('.model b').innerHTML=meno(a);$('.model .od').innerHTML=odCeny(a);$('.model>span').textContent=a.t;$('.cesta').dataset.kraj=kraj(vybrany);
+const popisModelu=()=>{const a=AUTA[vybrany];$('.model b').innerHTML=meno(a);$('.model .od').innerHTML=odCeny(a);$('.model>span').textContent=a.t;$('.cesta').dataset.kraj=kraj(vybrany);$('.model .dop').dataset.d=vybrany;
   [...$('#pas').children].forEach((li,i)=>li.firstChild.setAttribute('aria-current',i===vybrany));
   $('#miesta').innerHTML=SADY[a.f].map((n,i)=>`<li><button type="button" data-k="${i}">${n}</button></li>`).join('')};
 popisModelu();
 // poukaz: tri krajiny vedľa seba
 {const C=[...document.querySelectorAll('.kraje canvas')],k=()=>C.forEach((c,i)=>{const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w)return;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);g.fillStyle=KRAJE[i].den;g.fillRect(0,0,w,h);const z=h*.86;g.save();kresliKraj(g,i,w,z,0,0,[1190,330,1370][i]);g.restore();g.fillStyle='#0b0b0b';g.fillRect(0,z,w,h);g.fillStyle='#fff';for(let x=-10+i*7;x<w;x+=52)g.fillRect(x,h*.925,28,Math.max(3,h*.012))});k();addEventListener('resize',k)}
 $('#udaje').onclick=()=>otvorDetail(vybrany);
+
+// ---------------------------------------------------------------- dopyt na karavan a termín; v náhľade sa nikam neposiela
+{
+  const okno=$('#dopyt'),f=$('form',okno),hot=$('.dp-hotovo',okno),e=f.elements,DEN=864e5;
+  const den=t=>t?Date.parse(t+'T12:00:00Z'):NaN,iso=t=>new Date(t).toISOString().slice(0,10),sk=t=>{const d=new Date(t);return d.getUTCDate()+'. '+(d.getUTCMonth()+1)+'. '+d.getUTCFullYear()},slovo=n=>n===1?'deň':n<5?'dni':'dní';
+  const sezona=t=>{const d=new Date(t),m=(d.getUTCMonth()+1)*100+d.getUTCDate();return m>=626&&m<=830?0:m>=430&&m<=927?1:2};
+  e.auto.innerHTML=AUTA.map((a,i)=>`<option value="${i}">${a.n}</option>`).join('');
+  // platí sa každý deň vrátane prvého (prevzatie o 8.00) aj posledného (odovzdanie do 17.00)
+  const pocet=()=>{const a=den(e.od.value),b=den(e.do.value);return b>=a?Math.round((b-a)/DEN)+1:0};
+  const cena=()=>{const a=AUTA[+e.auto.value],n=pocet();let s=0;for(let i=0;i<n;i++){const c=a.c[sezona(den(e.od.value)+i*DEN)];if(!c)return 0;s+=c}return n?s+80+(e.bal.checked?70:0):0};
+  function obnov(){
+    const i=+e.auto.value,a=AUTA[i],n=pocet(),c=cena();okno.dataset.kraj=kraj(i);$('.dp-auto img').src=SRC('v'+a.v+'.webp');$('.dp-auto b').textContent=a.n;$('.dp-auto>span').textContent=a.t;
+    $('.dp-cena').innerHTML=!n?odCeny(a).replace(/<i>(.*?)<\/i>/g,' $1 '):c?`<b>${c.toLocaleString('sk-SK')} €</b>${n} ${slovo(n)}, so servisom 80 €`:`<b>Po dohode</b>${n} ${slovo(n)}, na zimu majiteľ cenu neuvádza`;
+    e.do.min=e.od.value||e.od.min;let leto=false;for(let k=0;k<n;k++){const d=new Date(den(e.od.value)+k*DEN),m=(d.getUTCMonth()+1)*100+d.getUTCDate();if(m>=629&&m<=901)leto=true}
+    $('#dp-min').textContent=n&&n<(leto?7:3)?(leto?'V lete sa prenajíma najmenej na 7 dní, kratšie po dohode.':'Najkratší prenájom sú 3 dni, kratší po dohode.'):'';
+  }
+  window.otvorDopyt=i=>{f.hidden=false;hot.hidden=true;$('.dp-chyba').textContent='';f.querySelectorAll('.zle').forEach(x=>x.classList.remove('zle'));e.auto.value=i;e.od.min=iso(Date.now());obnov();if(!okno.open)okno.showModal();okno.scrollTop=0};
+  f.oninput=x=>{x.target.classList.remove('zle');if(x.target===e.od&&e.do.value&&e.do.value<e.od.value)e.do.value='';obnov()};
+  f.onsubmit=x=>{x.preventDefault();
+    const zle=[e.od,e.do,e.meno,e.tel,e.mail].filter(p=>!p.value.trim()||!p.checkValidity());f.querySelectorAll('.zle').forEach(p=>p.classList.remove('zle'));zle.forEach(p=>p.classList.add('zle'));
+    if(zle.length){$('.dp-chyba').textContent=zle[0]===e.mail&&e.mail.value?'Skontrolujte e-mail.':zle[0]===e.od||zle[0]===e.do?'Vyberte termín od dnes ďalej.':'Doplňte označené údaje.';zle[0].focus();return}
+    const n=pocet(),c=cena(),r=[['Karavan',AUTA[+e.auto.value].n],['Termín',`${sk(den(e.od.value))} až ${sk(den(e.do.value))}, ${n} ${slovo(n)}`],['Cena',c?c.toLocaleString('sk-SK')+' € so servisom'+(e.bal.checked?' a výbavou':''):'po dohode'],['Meno',e.meno.value],['Telefón',e.tel.value],['E-mail',e.mail.value],['Poznámka',e.pozn.value]].filter(q=>q[1].trim());
+    $('dl',hot).replaceChildren(...r.map(([k,v])=>{const d=document.createElement('div'),t=document.createElement('dt'),o=document.createElement('dd');t.textContent=k;o.textContent=v;d.append(t,o);return d}));
+    f.hidden=true;hot.hidden=false;okno.scrollTop=0;hot.focus()};
+  $('.dp-zavri').onclick=$('.tlac',hot).onclick=()=>okno.close();okno.onclick=x=>{if(x.target===okno)okno.close()};
+  document.addEventListener('click',x=>{const b=x.target.closest('[data-d]');if(b&&!b.closest('.dni'))otvorDopyt(b.dataset.d===''?vybrany:+b.dataset.d)});
+}
 
 if(!POKOJ)(()=>{
   const cesta=$('.cesta'),plocha=$('.plocha'),pas=$('#pas'),uvod=$('.uvod'),kde=$('.kde'),zaver=$('.zaver'),hlava=$('.hlava'),P=Platno($('.plocha canvas'));
@@ -618,7 +681,7 @@ if(!POKOJ)(()=>{
   function krok(t){
     const sk=Math.min(.3,(t-minuly)/1000||.016),dt=Math.min(.1,sk);minuly=t;
     const r=cesta.getBoundingClientRect();hlava.classList.toggle('den',r.bottom<70);
-    if($('#detail').open){requestAnimationFrame(krok);return}
+    if($('#detail').open||$('#dopyt').open){requestAnimationFrame(krok);return}
     if(sam){naposl+=innerHeight*(v<E?.62:v<X?.36:.6)*sk;scrollTo(0,naposl);if(naposl>=(X+K-.3)*innerHeight)stop()}
     if(r.bottom>0){P.rozmer();
       if(prichod<1&&ok(P.auto)){start=start||t;prichod=1-Math.pow(1-Math.min(1,(t-start)/2300),3);P.treba=true}
@@ -654,7 +717,7 @@ const otvorDetail=(()=>{
     if(bezi){const d=cur<0?2000:DRZI,k=med(0,1,(ted-od)/d);izby.children[cur+1].firstChild.lastChild.style.transform=`scaleX(${k})`;if(k>=1){if(cur<P.n-1)chod(cur+1);else stav(false)}}
   }
   function otvor(i){
-    a=AUTA[i];$('#d-nazov').innerHTML=meno(a);$('#d-typ').textContent=a.t;$('#d-od').innerHTML=odCeny(a);okno.dataset.kraj=kraj(i);$('.d-cena').innerHTML=cenaAuta(a);
+    a=AUTA[i];$('#d-nazov').innerHTML=meno(a);$('#d-typ').textContent=a.t;$('.volaj .tlac').dataset.d=i;$('#d-od').innerHTML=odCeny(a);okno.dataset.kraj=kraj(i);$('.d-cena').innerHTML=cenaAuta(a);
     $('.vybava').innerHTML=vybava(a).map(([o,t])=>`<li>${o}<span>${t}</span></li>`).join('');
     $('.udaje').innerHTML=a.u.map(u=>`<div><dt>${u[0]}</dt><dd>${u[1].replace(/(\d) (cm|m|l|kg|PS)\b/g,'$1\u00a0$2').replace(/ × /g,'\u00a0×\u00a0').replace('3 500','3\u00a0500').replace('skupiny B','skupiny\u00a0B')}</dd></div>`).join('');
     const p=!BEZ_PLANU.includes(a.f);$('.d-plan').hidden=!p;if(p)$('.d-plan img').src=SRC('p/'+a.f+'-plan.webp');
