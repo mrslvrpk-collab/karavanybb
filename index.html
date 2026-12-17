@@ -700,22 +700,22 @@ function kresliKraj(g,n,W,zem,noc,posun,stred=800,cas=0){
   for(const v of K.v){g.save();g.translate(W/2-stred*s-posun*v.f,zem-700*s);g.scale(s,s);g.fillStyle=mix(v.den,v.noc,noc);if(v.zije)v.zije(g,v.p,cas);else g.fill(v.p);g.restore()}
 }
 
-// kolesá v pixeloch fotky auta: disk zadný a predný [stred x, y, polomer x, y], dotyk zadného a predného kolesa so zemou, vzdialené predné koleso (pri fotke spredu-zboku)
+// kolesá v pixeloch fotky auta: disk zadný a predný [stred x, y, polomer x, y, náboj x, y ak nie je v strede], dotyk zadného a predného kolesa so zemou, vzdialené predné koleso (pri fotke spredu-zboku)
 const KOLESA={
   roller:[[222.6,560.1,20.0,39.5],[697.7,606.9,34.3,49.2],[237.3,619.8],[716.7,682.8],[979.8,652.9]],
   siena:[[193.6,577.9,20.6,42.0],[667.2,624.0,36.0,54.2],[212.6,645.0],[685.4,711.2],[982.8,672.4]],
-  rimor22:[[162.8,548.8,23.3,39.6],[738.1,601.4,44.5,52.2],[177.1,610.4],[751.6,686.3],[940.9,639.8]],
-  vb:[[174.5,611.4,19.5,39.8],[698.6,691.0,47.1,59.7],[188.5,674.5],[714.3,787.8],[974.6,719.5]],
-  lmc:[[167.0,576.0,21.8,40.6],[724.9,646.0,46.7,55.9],[183.3,638.2],[741.2,736.8],[980.4,675.7]],
+  rimor22:[[164.1,548.3,25.3,40,162.8,548.8],[738.1,601.4,44.5,52.2],[177.1,610.4],[751.6,686.3],[940.9,639.8]],
+  vb:[[174.6,611.4,20.9,40],[698.6,691.0,47.1,59.7],[188.5,674.5],[714.3,787.8],[974.6,719.5]],
+  lmc:[[168.8,576.3,24,41,167,576],[724.9,646.0,46.7,55.9],[183.3,638.2],[741.2,736.8],[980.4,675.7]],
   boxer:[[137.8,639.4,20.4,43.0],[628.8,733.6,42.6,61.7],[156.1,706.1],[646.7,832.1],[964.3,763.8]],
-  hb:[[191.8,549.8,17.8,42.2],[690.6,595.1,35.0,52.5],[212.3,614.8],[705.7,680.3],[992.6,650.8]],
+  hb:[[194.8,549.8,21.5,42.2,191.8,549.8],[691.7,595.1,36.2,52.6,690.6,595.1],[212.3,614.8],[705.7,680.3],[992.6,650.8]],
   carado:[[189.7,495.6,21.8,42.5],[658.8,548.8,32.7,52.8],[207.7,562.7],[673.1,636.3],[998.6,603.6]],
   a70:[[182.8,577.3,20.2,41.6],[653.3,645.3,33.3,53.1],[200.4,643.8],[668.4,732.5],[997.0,699.3]],
   a68:[[180.8,614.4,19.6,47.7],[623.5,665.0,29.4,56.2],[197.9,689.1],[640.0,757.7],[1009.1,730.1]],
   xgo69:[[210.1,528.7,20.9,37.9],[705.2,574.9,32.4,47.4],[221.1,585.9],[719.4,648.3],[988.7,611.2]],
   rimor24:[[225.9,552.0,26.9,40.1],[757.2,590.5,39.7,49.7],[237.5,614.6],[770.2,671.6],[986.9,630.6]],
-  ahorn:[[217.8,508.2,26.1,39.2],[783.2,536.9,34.1,48.3],[230.5,569.4],[796.7,614.5],[1006.6,586.8]],
-  xgo95:[[211.3,453.7,20.8,39.4],[728.2,488.9,30.1,46.7],[223.1,515.6],[742.6,564.3],[990.4,541.1]]};
+  ahorn:[[218.6,507.7,28.4,39.7,217.4,508.2],[785,537.1,37.5,48.8,783.2,536.9],[230.5,569.4],[796.7,614.5],[1006.6,586.8]],
+  xgo95:[[214.1,453.7,24,39.5,211.3,453.7],[733.2,488.9,35.4,46.8,728.2,488.9],[223.1,515.6],[742.6,564.3],[990.4,541.1]]};
 
 // predné svetlá v pixeloch fotky auta: bližšie [x, y, polomer x, polomer y, sklon], vzdialené [x, y, polomer x, polomer y]
 const SVETLA={roller:[[842,449,40,20,.15]],siena:[[807,448,55,19,.33],[1049,442,8,17]],rimor22:[[887,427,48,18,.33]],vb:[[862,504,52,19,.35]],lmc:[[877,470,50,18,.35]],boxer:[[810,541,55,19,.33],[1042,526,7,18]],
@@ -757,11 +757,14 @@ function Platno(platno){
     g.fillStyle=mix('#ffffff','#7a7a7a',noc);pas(.215,.2,.235,.2);
     g.fillStyle=mix('#ffffff','#8a8a8a',noc);const R=230,d=118,k=((posun%R)+R)%R,hr=Math.max(5,V*.035);for(let x=X0-k;x<X1;x+=R){const y=q=>zem+V*(W<700?.6:.9)+sk*.55*(q-W*.5);g.beginPath();g.moveTo(x,y(x));g.lineTo(x+d,y(x+d));g.lineTo(x+d-hr*.6,y(x+d)+hr);g.lineTo(x-hr*.6,y(x)+hr);g.fill()}};
   // otáčanie diskov: kópia disku narovnaná do kruhu, kreslí sa späť v perspektíve; pri rýchlosti rozmazaná do strán
-  const disky=im=>im.kol||(im.kol=(KOLESA[a.a[0]]||[]).slice(0,2).map(([x,y,r,q])=>{const c=document.createElement('canvas'),n=c.width=c.height=Math.ceil(q*3),t=c.getContext('2d');t.drawImage(zdroj(im),x-r,y-q,2*r,2*q,0,0,n,n);
-    const o=t.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);o.addColorStop(.93,'#000');o.addColorStop(1,'rgba(0,0,0,0)');t.globalCompositeOperation='destination-in';t.fillStyle=o;t.fillRect(0,0,n,n);return{c,x,y,r,q}}));
+  // vypuklý kryt má náboj mimo stredu: skladá sa z kruhov, čím bližšie k náboju, tým viac posunutých
+  const disky=im=>im.kol||(im.kol=(KOLESA[a.a[0]]||[]).slice(0,2).map(([x,y,r,q,hx=x,hy=y])=>{const n=Math.ceil(q*3),J=hx===x&&hy===y?1:9,novy=()=>{const c=document.createElement('canvas');c.width=c.height=n;return[c,c.getContext('2d')]},[T,t]=novy(),v=[];
+    for(let j=0;j<J;j++){const p=1-j/J,X=(1-p)*(hx-x),Y=(1-p)*(hy-y);t.save();t.beginPath();t.arc(n/2,n/2,p*n/2,0,7);t.clip();t.drawImage(zdroj(im),x-r+X,y-q+Y,2*r,2*q,0,0,n,n);t.restore();v.push([X/r,Y/q,p])}
+    return{x,y,r,q,v:v.map(([X,Y,p])=>{const[c,o]=novy(),m=o.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2*p);o.drawImage(T,0,0);m.addColorStop(.93,'#000');m.addColorStop(1,'rgba(0,0,0,0)');o.globalCompositeOperation='destination-in';o.fillStyle=m;o.fillRect(0,0,n,n);return[c,X,Y]})}}));
+  // pri rýchlej jazde sa kolesá točia pomalšie než v skutočnosti: kryt s 9 lúčmi by inak medzi dvoma obrázkami preskočil o celý lúč a zdalo by sa, že stojí
   let uhol=0;
-  const kolesa=(im,x,y,s,draha,noc)=>{const K=disky(im);if(!K.length)return;const u=draha/(K[1].q*1.5*s),d=med(-.55,.55,u-uhol);uhol=u;if(!draha)return;
-    const n=Math.abs(d)>.04?5:1,A=g.globalAlpha;for(const k of K){g.save();g.translate(x+k.x*s,y+k.y*s);g.scale(k.r*s,k.q*s);g.rotate(u);for(let i=0;i<n;i++){g.globalAlpha=A/(i+1);g.drawImage(k.c,-1,-1,2,2);g.rotate(-d/n)}
+  const kolesa=(im,x,y,s,draha,noc)=>{const K=disky(im);if(!K.length)return;const R=draha/(K[1].q*1.5*s),u=Math.sign(R)*8*Math.log(1+Math.abs(R)/8),d=med(-.3,.3,u-uhol);uhol=u;if(!draha)return;
+    const n=Math.abs(d)>.04?5:1,A=g.globalAlpha;for(const k of K){g.save();g.translate(x+k.x*s,y+k.y*s);g.scale(k.r*s,k.q*s);for(let i=0;i<n;i++){g.globalAlpha=A/(i+1);for(const[c,X,Y]of k.v){g.save();g.translate(X,Y);g.rotate(u-i*d/n);g.drawImage(c,-1,-1,2,2);g.restore()}}
       if(noc>0){g.globalAlpha=A*noc*.5;g.fillStyle='#08090e';g.beginPath();g.arc(0,0,.97,0,7);g.fill()}g.restore()}};
   // mäkký tieň na ceste medzi skutočnými bodmi, kde sa kolesá dotýkajú zeme
   const tien=(x,y,s,m)=>{const K=KOLESA[a.a[0]];if(!K)return;const[,,A,B,C]=K,b=(p,q)=>[x+p*s,y+q*s],ux=B[0]-A[0],uy=B[1]-A[1],v=C?[C[0]-B[0],C[1]-B[1]]:[-ux*.03,-m*.05],dl=Math.hypot(ux,uy);
