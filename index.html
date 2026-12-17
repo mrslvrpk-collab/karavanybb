@@ -161,7 +161,7 @@ main section{padding:clamp(72px,10vw,130px) var(--okraj)}
 /* úplné podmienky prenájmu v okne */
 .vop{width:min(820px,calc(100vw - 40px));max-height:calc(100dvh - 40px);margin:auto;padding:0;border:0;border-radius:18px;overflow:auto;overscroll-behavior:contain;background:#fff;color:var(--text)}.vop::backdrop{background:rgba(0,0,0,.72)}
 .vop-hlava{position:sticky;top:0;z-index:1;background:var(--zel);padding:20px 76px 16px 32px}.vop-hlava h2{font-size:26px;line-height:1.15;outline:0}
-.vop-text{padding:24px 32px 36px;font-size:17px;line-height:1.55}.vop-text p{margin:0 0 14px;max-width:70ch}.vop-text h3{font-size:21px;margin:30px 0 10px}.vop-text ul{margin:0;padding-left:20px;list-style:disc}.vop-text li{margin:0 0 9px;max-width:68ch}
+.vop-text{padding:24px 32px 36px;font-size:17px;line-height:1.55}.vop-text p{margin:0 0 14px;max-width:70ch}.vop-text h3{font-size:21px;margin:30px 0 10px}.vop-text h2{font-size:26px;line-height:1.15;margin:42px 0 0;padding-top:30px;border-top:2px solid var(--text)}.vop-text ul{margin:0;padding-left:20px;list-style:disc}.vop-text li{margin:0 0 9px;max-width:68ch}
 .dp-vop{font-size:15px;color:var(--tlm)}.dp-vop button{border:0;background:none;padding:0;font:inherit;color:var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .podmienky dt{font-weight:900;font-size:21px;line-height:1.2}
 .podmienky dd{margin:6px 0 0;color:var(--tlm);max-width:44ch}
@@ -372,7 +372,7 @@ body::after,.detail::after,.dopyt::after,.vop::after{content:"";position:fixed;i
   <dl>
     <div><dt>Zľava 8 % do 31. januára</dt><dd>Platí na letnú sezónu. Pri objednaní do 28. februára je zľava 5 %.</dd></div>
     <div><dt>Vodič od 25 rokov</dt><dd>Stačí vodičský preukaz skupiny B, držaný dlhšie ako 2 roky.</dd></div>
-    <div><dt>Záloha 50 %</dt><dd>Termín je váš po zaplatení polovice nájmu. Pri zrušení objednávky sa záloha nevracia.</dd></div>
+    <div><dt>Záloha 50 %</dt><dd>Termín je váš po zaplatení polovice nájmu. Pri zrušení sa záloha nevracia a menej než 19 dní pred prevzatím sa platí viac.</dd></div>
     <div><dt>Kaucia 1 000 €</dt><dd>Ak karavan vrátite včas a bez poškodenia, dostanete ju späť celú. Pre občanov iných štátov je vyššia.</dd></div>
     <div><dt>400 km na deň</dt><dd>Platí pri prenájme do 5 dní, najviac 5 000 km na jeden prenájom. Každý ďalší kilometer stojí 0,20 €.</dd></div>
     <div><dt>Celá Európska únia</dt><dd>V krajinách EÚ jazdíte voľne. Cesta mimo EÚ je možná len po dohode.</dd></div>
@@ -427,7 +427,7 @@ body::after,.detail::after,.dopyt::after,.vop::after{content:"";position:fixed;i
   <div class="dp-hotovo" hidden tabindex="-1"><h2>Takto vám dopyt príde na e-mail</h2><dl></dl><p>Toto je náhľad, dopyt sa nikam neodoslal. Po spustení stránky príde majiteľovi a zákazník dostane potvrdenie.</p><button type="button" class="tlac">Späť na karavany</button></div>
   <button class="dp-zavri" type="button" aria-label="Zavrieť"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
 </dialog>
-<!-- VOP: doslovne z karavanybb.sk/podmienky-prenajmu (stav 17. 12. 2026), vyrába vop.py -->
+<!-- VOP: doslovne z karavanybb.sk/podmienky-prenajmu a z otázok a odpovedí na úvode (stav 17. 12. 2026), vyrába vop.py -->
 <dialog class="vop" id="vop" aria-labelledby="vop-nadpis"><div class="vop-hlava"><h2 id="vop-nadpis" tabindex="-1">Podmienky prenájmu obytných karavanov</h2><button class="dp-zavri" type="button" aria-label="Zavrieť"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
 <div class="vop-text">
 <p>Obytný karavan je rezervovaný po úhrade rezervačného poplatku v hotovosti, alebo na účet prenajímateľa.</p>
@@ -475,6 +475,71 @@ body::after,.detail::after,.dopyt::after,.vop::after{content:"";position:fixed;i
 <li>Uzavretie bočných okien, strešných okien a nakladacieho priestoru /garáže/</li>
 <li>Uzavretie ventilu fľaše na PB</li>
 <li>Správne upevnenie bicyklov na nosiči</li>
+</ul>
+<h2 id="vop-storno">Poplatky, zľavy a storno</h2>
+<h3>Doba prenájmu, limity a poplatky</h3>
+<ul>
+<li>minimálna doba prenájmu: 3 dni</li>
+<li>denný limit pri prenájme 5 dní a menej - 400 km/deň, maximálne 5000 km za jeden prenájom, pri prekročení 0,20 €/km</li>
+</ul>
+<h3>Zľavy</h3>
+<ul>
+<li>objednanie do 31.1. na sezónu A - 8 %</li>
+<li>objednanie do 28.2. na sezónu A - 5 %</li>
+<li>Na Model Fiat Ducato Rimor 35 G, 2019 a Sunlight A72 sa zľavy nevzťahujú</li>
+<li>Zľavy sa vzájomne nesčítavajú</li>
+</ul>
+<h3>Servisný poplatok 80 €</h3>
+<ul>
+<li>prenájom obytného auta</li>
+<li>havarijné a zákonné poistenie pre celú Európy</li>
+<li>1 plná fľaša plynu</li>
+<li>povinná výbava auta (lekárnička, reflexné vesty, trojuholník)</li>
+<li>chémia do WC</li>
+<li>predlžovací kábel na elektriku, koncovky, redukcie</li>
+<li>držiak na 4 bicykle</li>
+<li>nájazdové klímy na vyrovnanie auta</li>
+<li>servisný poplatok: 80 € (tento poplatok nezahrnuje upratovanie)</li>
+</ul>
+<h3>Balík all inclusive v cene 70 €</h3>
+<ul>
+<li>kompletne vybavená kuchyna pre 5-6 osôb (vrátane otváraka na víno :-)</li>
+<li>plachta pod markízu</li>
+<li>dialničná znamka SK</li>
+<li>vonkajšie sedenie pre 5-6 osôb (5-6x campingová stolička, 1x veľký stôl, koberec)</li>
+<li>kompletné vybavenie kuchyne pre 6 osôb</li>
+<li>vonkajší elektrický varič</li>
+<li>vonkajší elektrický gril</li>
+<li>možnosť parkovania auta v našich priestoroch</li>
+</ul>
+<h3>Extra poplatky</h3>
+<ul>
+<li>nadmerné znečistenie interiéru - min. 100 €</li>
+<li>znečistený exteriér, karoséria - 50 €</li>
+<li>nevyčistený WC kanister - 50 €</li>
+<li>poškodenia čalúnenia - 100 €</li>
+<li>strata kľúčov alebo dokladov od vozidla 500 €</li>
+<li>nedotankovaná palivová nádrž 30 € (+ cena pohonných hmôt)</li>
+<li>pri akejkoľvek spôsobenej škode na vozidle (poškodenie interiéru, vybavenia karavanu, markízy, pneumatík a poškodenia, ktoré nie sú hradené z havarijného poistenia) je prenajimatel oprávnený zadržat kauciu 1000 euro následne vrátit čiastku po odpočítaní faktúry z opravy od autorizovaného servisu</li>
+</ul>
+<h3>Storno poplatky a pokuty</h3>
+<p>V prípade, že nájomca nedodrží termín vrátenia karavanu, zaplatí prenajímateľovi zmluvnú pokutu vo výške denného nájomného + 100 %, aj za každý začatý deň oneskorenia vrátenia karavanu. V prípade, že nájomca vráti karavan prenajímateľovi skôr, nemá nárok na vrátenie poplatku za prenájom ani jeho časti.</p>
+<p>1. Ak nájomca odstúpi od Zmluvy 180 - 19 dní (vrátane) pred dohodnutým dňom prevzatia, nájomca je povinný zaplatiť prenajímateľovi pokutu za zrušenie vo výške 50% dohodnutého nájmu tj. plnej výšky zálohy.</p>
+<p>2. Ak nájomca odstúpi od Zmluvy 10 – 18 dní (vrátane) pred dohodnutým dňom prevzatia autokaravanu, je povinný zaplatiť prenajímateľovi pokutu vo výške 80% dohodnutého nájmu.</p>
+<p>3. Ak nájomca odstúpi od Zmluvy k 1 dňu začatia prenájmu autokaravanu, je povinný zaplatiť prenajímateľovi pokutu vo výške 100% dohodnutého nájmu.</p>
+<h3>Príplatková výbava</h3>
+<ul>
+<li>elektrocentrála 10 € / deň</li>
+<li>prenájom e-bike - cena dohodou</li>
+</ul>
+<h3>Iné</h3>
+<ul>
+<li>kaucia 1.000 € (2.000 € občania iných EÚ-krajín, 3.000 € občania tretích krajín) je zábezpeka na prekrytie škôd, ktoré nehradí poisťovňa a na krytie spoluúčasti v prípade hradenia škody poisťovňou</li>
+<li>ak sa auto vráti včas, bez poškodení a budú dodržané všetky podmienky zmluvy, kaucia sa obratom v plnej výške vráti nájomcovi</li>
+<li>kaucia sa štandardne platí vopred prevodom na účet prenajímateľa, ale je možné ju uhradiť v hotovosti pri prevzatí auta</li>
+<li>bez zaplatenia kaucie nebude auto nájomcovi vydané</li>
+<li>presuny medzi krajinami EÚ sú povolené</li>
+<li>presúvať sa mimo hraníc EÚ je zakázané (možná výnimka po dohode)</li>
 </ul>
 </div></dialog>
 
