@@ -160,7 +160,6 @@ main section{padding:clamp(72px,10vw,130px) var(--okraj)}
 /* dve fotky z úvodu ich stránky sa striedajú po 6 sekundách */
 .kfoto{overflow:hidden}.kfoto .druha{position:absolute;left:0;top:0;width:130%;object-position:0 50%;opacity:0;animation:striedaj 12s ease-in-out infinite}
 @keyframes striedaj{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.kfoto .druha{animation:none}}
 .kontakt .sirka{position:relative;min-height:calc(100svh - 24px - var(--hlava,66px));display:flex;align-items:center;padding-block:clamp(40px,6vw,80px)}
 .ktext{max-width:min(620px,52%);padding:clamp(24px,3vw,44px);border-radius:16px;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15)}
 .ktext small{max-width:52ch}.kontakt .ktext .cislo{font-size:clamp(34px,5vw,74px);margin:20px 0 18px}.ktext h2{font-size:clamp(34px,4.3vw,60px)}.kontakt .ktext small{margin-top:34px}
@@ -286,7 +285,6 @@ html:has(dialog[open]){overflow:hidden}
 .pokoj .plocha .panel{position:static;width:auto;height:auto;clip-path:none;padding:0 0 30px}
 .pokoj .fotky{position:static;width:auto;height:auto;clip-path:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;color:#fff}
 .pokoj .fotky img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;margin-bottom:10px}
-@media (prefers-reduced-motion:reduce){.napis,.detail[open]{animation:none}}
 </style>
 <style>/* VODOTLAC: náhľad, po objednaní celý blok vymazať */
 body::after,.detail::after,.dopyt::after{content:"";position:fixed;inset:0;z-index:2000;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='380'%3E%3Cg font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='30' letter-spacing='1' fill='%23fff' fill-opacity='.26' stroke='%23000' stroke-opacity='.2' stroke-width='1.6' paint-order='stroke'%3E%3Ctext x='20' y='180' transform='rotate(-24 20 180)'%3EN%C3%81H%C4%BDAD firmovka.sk%3C/text%3E%3Ctext x='250' y='370' transform='rotate(-24 250 370)'%3EN%C3%81H%C4%BDAD firmovka.sk%3C/text%3E%3C/g%3E%3C/svg%3E") 0 0/560px 380px}
@@ -480,7 +478,6 @@ const eura=n=>{n=Math.round(n*100)/100;return n.toLocaleString('sk-SK',{minimumF
   $('#vsetko').onchange=e=>{bal=e.target.checked;kresli()}; kresli();
 }
 const UVODNY=0; // karavan v prehliadke po otvorení stránky
-const POKOJ=matchMedia('(prefers-reduced-motion:reduce)').matches; // vypnuté animácie (časté vo Windows): prehliadka ostáva, len sa nič nehýbe samo
 const med=(a,b,x)=>Math.min(b,Math.max(a,x)),lin=(a,b,t)=>a+(b-a)*t,lg=(a,b,t)=>a*Math.pow(b/a,t),usek=(a,b,x)=>med(0,1,(x-a)/(b-a));
 const hl=t=>t*t*(3-2*t),prud=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 
@@ -724,9 +721,9 @@ $('#udaje').onclick=$('#vybrat').onclick=()=>otvorDetail(vybrany);
     if(r.bottom>0){
       if(sam){poz+=(v<E?.62:v<X?.36:.6)*sk;if(poz>=X+KON){poz=X+KON;stop()}}
       P.rozmer();
-      if(prichod<1&&ok(P.auto)){start=start||t;prichod=POKOJ?1:1-Math.pow(1-Math.min(1,(t-start)/2300),3);P.treba=true}
+      if(prichod<1&&ok(P.auto)){start=start||t;prichod=1-Math.pow(1-Math.min(1,(t-start)/2300),3);P.treba=true}
       const d=ciel()-v;if(Math.abs(d)>.0005){v+=d*(1-Math.exp(-dt*8.5));P.treba=true}else if(d){v+=d;P.treba=true}
-      P.blikaj(t,!POKOJ&&prichod>=1&&v<.3);P.zije(t,!POKOJ&&(v<E||v>X)&&t-posun>160);
+      P.blikaj(t,prichod>=1&&v<.3);P.zije(t,(v<E||v>X)&&t-posun>160);
       if(P.treba){P.treba=false;kresli()}}
     requestAnimationFrame(krok);
   }
@@ -736,7 +733,7 @@ $('#udaje').onclick=$('#vybrat').onclick=()=>otvorDetail(vybrany);
 // ---------------------------------------------------------------- detail karavanu: rovnaká scéna, ide sama v čase, v paneli údaje
 const otvorDetail=(()=>{
   const okno=$('#detail'),box=$('.obraz',okno),P=Platno($('canvas',okno)),hraj=$('.hraj',okno),izby=$('#d-izby');
-  const DRZI=3000,SVIH=POKOJ?1:520;let a=null,cur=-1,pred=-1,t0=0,od=0,kmit=0,bezi=false,raf=0,pr=0,prz=0;
+  const DRZI=3000,SVIH=520;let a=null,cur=-1,pred=-1,t0=0,od=0,kmit=0,bezi=false,raf=0,pr=0,prz=0;
   const HRAJ='<svg viewBox="0 0 16 16"><path d="M3.5 1L14 8 3.5 15z"/></svg>',STOJ='<svg viewBox="0 0 16 16"><path d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z"/></svg>';
   const nazov=i=>i<0?(a.a[3]?'Zvonku':'Úvod'):SADY[a.f][i];
   const stav=x=>{bezi=x;const cele=!x&&cur<0;hraj.classList.toggle('popis',cele);hraj.innerHTML=x?STOJ:HRAJ+(cele?'Spustiť prehliadku':'');hraj.setAttribute('aria-label',x?'Zastaviť prehliadku':'Spustiť prehliadku')};
@@ -749,9 +746,9 @@ const otvorDetail=(()=>{
   const rucne=i=>{chod(i);stav(false)};
   function krok(ted){
     if(!okno.open)return;raf=requestAnimationFrame(krok);P.rozmer();
-    if(pr<1&&ok(P.auto)){prz=prz||ted;pr=POKOJ?1:Math.min(1,(ted-prz)/2100);P.treba=true}
-    P.blikaj(ted,!POKOJ&&pr>=1&&cur<0&&ted-t0>1200);P.zije(ted,!POKOJ&&cur<0);
-    const q=usek(0,SVIH*(pred<0||cur<0?1.7:1),ted-t0),l=POKOJ?.5:med(0,1,(ted-od)/(DRZI+800));
+    if(pr<1&&ok(P.auto)){prz=prz||ted;pr=Math.min(1,(ted-prz)/2100);P.treba=true}
+    P.blikaj(ted,pr>=1&&cur<0&&ted-t0>1200);P.zije(ted,cur<0);
+    const q=usek(0,SVIH*(pred<0||cur<0?1.7:1),ted-t0),l=med(0,1,(ted-od)/(DRZI+800));
     if(ted-od<DRZI+850||ted-t0<SVIH*1.8||P.treba){P.treba=false;P.zaciatok();
       if(q<1&&pred!==cur)P.presun(pred,cur,q,kmit,l);else if(cur<0)P.zvonku(0,0,-Math.pow(1-pr,3)*1.15*a.a[3]);else P.izba(cur,l)}
     if(bezi){const d=cur<0?2000:DRZI,k=med(0,1,(ted-od)/d);izby.children[cur+1].firstChild.lastChild.style.transform=`scaleX(${k})`;if(k>=1){if(cur<P.n-1)chod(cur+1);else stav(false)}}
