@@ -157,6 +157,12 @@ main section{padding:clamp(72px,10vw,130px) var(--okraj)}
 /* podmienky a kontakt */
 .podmienky{background:var(--zel)}.podmienky dd{color:#23290a!important}
 .podmienky dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:34px 48px;margin-top:44px}
+.podmienky .tlac{margin-top:46px;background:#0b0b0b;color:#fff}.podmienky .tlac:hover{background:#333}
+/* úplné podmienky prenájmu v okne */
+.vop{width:min(820px,calc(100vw - 40px));max-height:calc(100dvh - 40px);margin:auto;padding:0;border:0;border-radius:18px;overflow:auto;overscroll-behavior:contain;background:#fff;color:var(--text)}.vop::backdrop{background:rgba(0,0,0,.72)}
+.vop-hlava{position:sticky;top:0;z-index:1;background:var(--zel);padding:20px 76px 16px 32px}.vop-hlava h2{font-size:26px;line-height:1.15;outline:0}
+.vop-text{padding:24px 32px 36px;font-size:17px;line-height:1.55}.vop-text p{margin:0 0 14px;max-width:70ch}.vop-text h3{font-size:21px;margin:30px 0 10px}.vop-text ul{margin:0;padding-left:20px;list-style:disc}.vop-text li{margin:0 0 9px;max-width:68ch}
+.dp-vop{font-size:15px;color:var(--tlm)}.dp-vop button{border:0;background:none;padding:0;font:inherit;color:var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .podmienky dt{font-weight:900;font-size:21px;line-height:1.2}
 .podmienky dd{margin:6px 0 0;color:var(--tlm);max-width:44ch}
 .poukaz{background:var(--ora)}
@@ -247,7 +253,7 @@ html:has(dialog[open]){overflow:hidden}
 
 @media (max-width:760px){
   .kfoto{position:relative;inset:auto}.kfoto img,.kfoto .druha{width:100%;height:auto;aspect-ratio:1.15;object-position:68% 60%}.kfoto .druha{object-position:30% 60%}.kontakt .sirka{display:block;min-height:0;padding-block:34px 48px}.ktext{max-width:none;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}.kontakt .ktext .cislo{font-size:min(52px,11.6vw)}
-  .poukaz .sirka{grid-template-columns:1fr}.pk{flex-direction:column-reverse;aspect-ratio:auto}.kraje{flex:none;aspect-ratio:1.45}.pk-text{flex:none}.pk-hore{padding:13cqw 0 8cqw}.pk-c{left:4cqw;top:3cqw;font-size:13px}.pk-logo{border-width:2px;padding:8px 12px 6px;margin-bottom:20px}.pk-logo b{font-size:25px}.pk-logo i{font-size:9px;margin-top:4px}.pk strong{font-size:7.4cqw}.pk-na{font-size:4.8cqw}.pk-dole{border-top-width:5px;font-size:13px;padding:12px;gap:12px}.pk-dole span{flex-basis:46%;border-radius:8px;font-size:12px;padding-bottom:6px}.cena b{font-size:32px}
+  .vop{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0}.vop-hlava{padding:18px 72px 14px 20px}.vop-hlava h2{font-size:21px}.vop-text{padding:20px 20px 40px}.poukaz .sirka{grid-template-columns:1fr}.pk{flex-direction:column-reverse;aspect-ratio:auto}.kraje{flex:none;aspect-ratio:1.45}.pk-text{flex:none}.pk-hore{padding:13cqw 0 8cqw}.pk-c{left:4cqw;top:3cqw;font-size:13px}.pk-logo{border-width:2px;padding:8px 12px 6px;margin-bottom:20px}.pk-logo b{font-size:25px}.pk-logo i{font-size:9px;margin-top:4px}.pk strong{font-size:7.4cqw}.pk-na{font-size:4.8cqw}.pk-dole{border-top-width:5px;font-size:13px;padding:12px;gap:12px}.pk-dole span{flex-basis:46%;border-radius:8px;font-size:12px;padding-bottom:6px}.cena b{font-size:32px}
   .hlava nav a:not(.tel){display:none}
   .hlava{height:60px}
   .scena{--vrch:60px;--pas:104px;--obraz:100vw;--ovys:min(76vw,44svh);--sk:34px}
@@ -304,7 +310,7 @@ html:has(dialog[open]){overflow:hidden}
 .pokoj .fotky img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;margin-bottom:10px}
 </style>
 <style>/* VODOTLAC: náhľad, po objednaní celý blok vymazať */
-body::after,.detail::after,.dopyt::after{content:"";position:fixed;inset:0;z-index:2000;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='380'%3E%3Cg font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='30' letter-spacing='1' fill='%23fff' fill-opacity='.26' stroke='%23000' stroke-opacity='.2' stroke-width='1.6' paint-order='stroke'%3E%3Ctext x='20' y='180' transform='rotate(-24 20 180)'%3EN%C3%81H%C4%BDAD firmovka.sk%3C/text%3E%3Ctext x='250' y='370' transform='rotate(-24 250 370)'%3EN%C3%81H%C4%BDAD firmovka.sk%3C/text%3E%3C/g%3E%3C/svg%3E") 0 0/560px 380px}
+body::after,.detail::after,.dopyt::after,.vop::after{content:"";position:fixed;inset:0;z-index:2000;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='380'%3E%3Cg font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='30' letter-spacing='1' fill='%23fff' fill-opacity='.26' stroke='%23000' stroke-opacity='.2' stroke-width='1.6' paint-order='stroke'%3E%3Ctext x='20' y='180' transform='rotate(-24 20 180)'%3EN%C3%81H%C4%BDAD firmovka.sk%3C/text%3E%3Ctext x='250' y='370' transform='rotate(-24 250 370)'%3EN%C3%81H%C4%BDAD firmovka.sk%3C/text%3E%3C/g%3E%3C/svg%3E") 0 0/560px 380px}
 @media (max-width:760px){body::after,.detail::after{background-size:400px 271px}}
 </style>
 </head>
@@ -371,6 +377,7 @@ body::after,.detail::after,.dopyt::after{content:"";position:fixed;inset:0;z-ind
     <div><dt>400 km na deň</dt><dd>Platí pri prenájme do 5 dní, najviac 5 000 km na jeden prenájom. Každý ďalší kilometer stojí 0,20 €.</dd></div>
     <div><dt>Celá Európska únia</dt><dd>V krajinách EÚ jazdíte voľne. Cesta mimo EÚ je možná len po dohode.</dd></div>
   </dl>
+  <button type="button" class="tlac" data-vop>Celé podmienky prenájmu</button>
 </div></section>
 
 <section class="poukaz" id="poukaz"><div class="sirka">
@@ -414,11 +421,62 @@ body::after,.detail::after,.dopyt::after{content:"";position:fixed;inset:0;z-ind
     <label>E-mail<input name="mail" type="email" autocomplete="email" required></label>
     <label>Poznámka<textarea name="pozn" rows="2" placeholder="Počet osôb, kam cestujete"></textarea></label>
     <p class="dp-chyba" role="alert"></p>
+    <p class="dp-vop">Pre prenájom platia <button type="button" data-vop>podmienky prenájmu</button>.</p>
     <button class="tlac">Odoslať dopyt</button>
   </form>
   <div class="dp-hotovo" hidden tabindex="-1"><h2>Takto vám dopyt príde na e-mail</h2><dl></dl><p>Toto je náhľad, dopyt sa nikam neodoslal. Po spustení stránky príde majiteľovi a zákazník dostane potvrdenie.</p><button type="button" class="tlac">Späť na karavany</button></div>
   <button class="dp-zavri" type="button" aria-label="Zavrieť"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
 </dialog>
+<!-- VOP: doslovne z karavanybb.sk/podmienky-prenajmu (stav 17. 12. 2026), vyrába vop.py -->
+<dialog class="vop" id="vop" aria-labelledby="vop-nadpis"><div class="vop-hlava"><h2 id="vop-nadpis" tabindex="-1">Podmienky prenájmu obytných karavanov</h2><button class="dp-zavri" type="button" aria-label="Zavrieť"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+<div class="vop-text">
+<p>Obytný karavan je rezervovaný po úhrade rezervačného poplatku v hotovosti, alebo na účet prenajímateľa.</p>
+<p>Rezervácia autokaravanu je platná 24 hodín od jej potvrdenia prenajímateľom v e-mailovej komunikácii. Do 24 hodín musí byt zaslaná dohodnutá záloha na účet prenajímateľa, dokladovaná scanom prevodu alebo pripísaním na účet.</p>
+<p>Nájomca pred začiatkom prenájmu predloží prenajímateľovi aktuálne doklady totožnosti (platný občiansky a vodičský preukaz, preukazy oprávnení ) a telefonický a e-mailový kontakt. Ak je nájomcom právnická osoba, predloží konateľ alebo štatutár údaje o sídle právnickej osoby, výpis z obchodného registra a svoje doklady totožnosti.</p>
+<p>Do termínu odovzdania karavanu musí byť uhradená 100% cena prenájmu.</p>
+<p><b>Prevzatie autokaravanu : 8.00 v prvý deň nájmu</b></p>
+<p>Včasné prevzatie : deň vopred po 19:00 po dohode</p>
+<p><b>Odovzdanie autokaravanu: 17:00 v posledný deň nájmu</b></p>
+<p>Neskoré odovzdanie : po 18:00 po dohode /príplatok 50 % dennej sadzby/</p>
+<p>Pri nedodržaní termínu vrátenia (z iných dôvodov ako technická porucha) bude nájomcovi za každý deň omeškania účtovaný poplatok 200,– €.</p>
+<p>V termíne prevzatia karavanu musí byť uhradená kaucia vo výške 1000-€, ktorá bude vrátená po ukončení nájmu karavanu. Kaucia slúži na krytie poškodenia vzniknutého v dobe nájmu. Karavan je havarijne poistený s Vašou spoluúčasťou 10%, min. 500,- €, ktoré bude v prípade uplatnenia havarijného poistenia odpočítaná z kaucie. Kaucia je zadržaná v plnom rozsahu a po vyučtovaní poistovnou bude vrátená alikvotna čiastka späť nájomcovi. V prípade, že poistovna neuzná celé plnenie poistnej udalosti z akéhokolvek dôvodu, je nájomca povinný uhradit prenajímateľovi, tento rozdiel v plnom rozsahu. V havarijnom poistení nie je zahrnutá doplnková výbava /vybavenie interieru, vonkajší nábytok, markíza a pod.</p>
+<p>Ak škodu nie je možné určiť pri odovzdávaní vozidla, prenajímateľ je oprávnený kauciu zadržať v plnom rozsahu, uhradiť z nej škodu a následne zostatkovú sumu kaucie vrátiť nájomcovi. Nájomca sa zaväzuje uhradiť prenajímateľovi všetky škody a náklady s nimi spojené, spôsobené v čase prenájmu, ktoré nie sú kryté poisťovňou aj v prípade, že celková výška škody presahuje uhradenú kauciu.</p>
+<p>Nájomca je povinný vrátiť caravan v stave akom ho prevzal. V prípade, že karavan bude vrátený bez vyčistenia, bude nájomcovi účtovaný poplatok vo výške min. 100,- € podľa stupňa znečistenia. Poplatok bude odpočítaný z kaucie.</p>
+<p>Prenajímateľ si vyhradzuje právo zrušiť aj záväznú rezerváciu v prípade závažnej poruchy vozidla (nehoda, poškodenie vyžadujúce si okamžitú opravu a podobne). V takom prípade prenajímateľ o tejto situácii informuje bezodkladne nájomcu alebo budúceho nájomcu a vráti mu všetky uhradené poplatky, alebo mu poskytne náhradný typ autokaravanu pokiaľ bude k dispozícii.</p>
+<p>Minimálna doba prenájmu obytného karavanu je 3 dni /nižší počet dní na základe dohody/. V termíne od 29.6. do 1.9. je minimálna doba prenájmu karavanu 7 dní, alebo dohodou.</p>
+<p>V prípade predčasného ukončenia prenájmu z akéhokoľvek dôvodu nie je povinný prenajímateľ vrátiť nájomcovi platbu za prenájom.</p>
+<p>V prípade akejkoľvek poistnej udalosti, ktorej výsledkom je nepojazdnosť auta nie je povinný prenajímateľ vrátiť nájomcovi platbu.</p>
+<p>Objektívnej príčiny znemožňujúcej začatie čerpania dohodnutého prenájmu, má nájomca možnosť vybrať si iný voľný termín prenájmu. Tento bod sa nevzťahuje na predčasné ukončenie prenájmu, teda vrátenie vozidla pred uplynutím dohodnutej doby prenájmu.</p>
+<p>V prípade nemožnosti prevziať autokaravan z dôvodu epidemiologického stavu v SR alebo vyhlásením núdzového stavu ktorého dôsledok je zákaz vychádzania alebo zákaz pohybu medzi okresmi v SR, je vrátená záloha v plnej sume k dohodnutému dátumu preberania autokaravanu.</p>
+<h3>Prenajímateľ je povinný:</h3>
+<ul>
+<li>odovzdať karavan bezchybnom technickom stave, vyčistený, s platnou STK, havarijnou a zákonnou poistkou. Pri odovzdaní karavanu vysvetliť funkčnosť ovládania jednotlivých zariadení, najmä kúrenia, vody, plynu, osvetlenia, napájania na 230 V, čistenie a vypúšťanie odpadov a vysvetliť zásady bezpečnej manipulácie s týmito zariadeniami.</li>
+<li>Prenajímateľ odovzdá nájomcovi vozidlo na základe preberacieho protokolu</li>
+<li>Zákazník bude preukázateľne upozornený na možnosť pripoistenia asistenčných služieb kedy v prípade poruchy nezavinenej nájomcom, ktorá je takej povahy, že bráni jeho bezpečnej prevádzke, asistenčná služba zabezpečí odťah vozidla a transfer posádky do miesta kde bol karavan prevzatý. V prípade, že ste karavan od nás ešte nemali prenajatý, obhliadka a prevzatie trvá cca 1 hod.</li>
+</ul>
+<h3>Nájomca je povinný:</h3>
+<ul>
+<li>používať predmet nájmu výhradne pre svoju potrebu. Ďalší nájom alebo iná zárobková činnosť nie je dovolená.</li>
+<li>používať karavan a jeho príslušenstvo v zmysle návodov na použitie. Zabrániť neplnoletým osobám obsluhovať príslušenstvo obytného prívesu a to hlavne spotrebiče na PB a 230 V.</li>
+<li>nájomca zodpovedá, že vozidlo nebude riadiť osoba pod vplyvom alkoholu, drog alebo iných omamných alebo návykových látok. V čase prenájmu vozidla nájomca zodpovedá za dodržiavanie všetkých dopravných a právnych predpisov, za porušenie ktorých nesie plnú právnu zodpovednosť po celý čas prenájmu vozidla</li>
+<li>V prípade obdržania pokuty ktorá vznikla počas doby prenájmu bude táto pokuta bezodkladne zo strany prenajímateľa postúpená na nájomcu emailovou formou, pričom nájomca je povinný túto pokutu uhradiť do 10 kalendárnych dní a zaslať prenajímateľovi doklad o úhrade.</li>
+<li>V prípade nezaslania potvrdenia o úhrade bude na základe zmluvných podmienok oznamovateľ daného priestupku oboznámený s nájomcom prenajatého vozidla</li>
+<li>kontrolovať technický stav karavanu a pri zistení poruchy okamžite nahlásiť poruchu prenajímateľovi.</li>
+<li>v prípade dopravnej nehody alebo odcudzenia okamžite privolať políciu, spísať záznam o nehode alebo o odcudzení, zabezpečiť detailnú fotodokumentáciu a kontaktovať prenajímateľa</li>
+<li>neodstavovať obytný karavan na nestrážených parkoviskách.</li>
+<li>v obytnom prívese je zakázané prepravovať predmety, ktoré by mohli poškodiť vnútro obytného prívesu pri jazde. Max. doložnosť batožinou a bicyklami je do 150 kg.</li>
+<li>vrátiť karavan umytý, vyčistený z vnútra kompletne vrátane chladničky, umývadiel, WC a odpadových nádrži, respektíve v takom stave ako bol karavan prevzatý.</li>
+<li>v prípade neumytia riadu v karavane sa účtuje poplatok 50,- €.</li>
+<li>plniť nádrž výhradne pitnou vodou. V prípade že bude nádrž na vodu doplnená úžitkovou vodou, je nutné túto skutočnosť nahlásiť prenajímateľovi pre zabezpečenie dezinfekcie vodovodného systému karavanu – služba bez poplatku za vyčistenie.</li>
+</ul>
+<h3>Pred jazdou skontrolovať:</h3>
+<ul>
+<li>Uzavretia skriniek, dverí a chladničky</li>
+<li>Uzavretie bočných okien, strešných okien a nakladacieho priestoru /garáže/</li>
+<li>Uzavretie ventilu fľaše na PB</li>
+<li>Správne upevnenie bicyklov na nosiči</li>
+</ul>
+</div></dialog>
 
 <script>
 'use strict';
@@ -724,7 +782,8 @@ $('#udaje').onclick=$('#vybrat').onclick=()=>otvorDetail(vybrany);
     const n=pocet(),c=cena(),r=[...(pouk?[['Dopyt','Darčekový poukaz na prenájom karavanu']]:[['Karavan',AUTA[+e.auto.value].n],['Termín',`${sk(den(e.od.value))} až ${sk(den(e.do.value))}, ${n} ${slovo(n)}`],['Cena',c?eura(c.spolu)+' so servisom'+(e.bal.checked?' a výbavou':'')+(c.z?`, so zľavou ${c.z.p} %`:''):'po dohode']]),['Meno',e.meno.value],['Telefón',e.tel.value],['E-mail',e.mail.value],['Poznámka',e.pozn.value]].filter(q=>q[1].trim());
     $('dl',hot).replaceChildren(...r.map(([k,v])=>{const d=document.createElement('div'),t=document.createElement('dt'),o=document.createElement('dd');t.textContent=k;o.textContent=v;d.append(t,o);return d}));
     f.hidden=true;hot.hidden=false;okno.scrollTop=0;hot.focus()};
-  $('.dp-zavri').onclick=$('.tlac',hot).onclick=()=>okno.close();okno.onclick=x=>{if(x.target===okno)okno.close()};
+  $('.dp-zavri',okno).onclick=$('.tlac',hot).onclick=()=>okno.close();okno.onclick=x=>{if(x.target===okno)okno.close()};
+  {const v=$('#vop');document.querySelectorAll('[data-vop]').forEach(b=>b.onclick=()=>{v.showModal();v.scrollTop=0;$('#vop-nadpis').focus()});$('.dp-zavri',v).onclick=()=>v.close();v.onclick=x=>{if(x.target===v)v.close()}}
   $('#mam-zaujem').onclick=()=>otvorDopyt('poukaz');
   document.addEventListener('click',x=>{const b=x.target.closest('[data-d]');if(b&&!b.closest('.dni'))otvorDopyt(b.dataset.d===''?vybrany:+b.dataset.d)});
 }
@@ -767,7 +826,7 @@ $('#udaje').onclick=$('#vybrat').onclick=()=>otvorDetail(vybrany);
   function krok(t){
     const sk=Math.min(.3,(t-minuly)/1000||.016),dt=Math.min(.1,sk);minuly=t;
     const r=cesta.getBoundingClientRect();hlava.classList.toggle('den',r.bottom<70);
-    if($('#detail').open||$('#dopyt').open){requestAnimationFrame(krok);return}
+    if($('#detail').open||$('#dopyt').open||$('#vop').open){requestAnimationFrame(krok);return}
     if(r.bottom>0){
       if(sam){poz+=(v<E?.62:v<X?.36:.6)*sk;if(poz>=X+KON){poz=X+KON;stop()}}
       P.rozmer();
