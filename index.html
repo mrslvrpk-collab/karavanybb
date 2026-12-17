@@ -136,6 +136,10 @@ main section{padding:clamp(72px,10vw,130px) var(--okraj)}
 .kontakt{background:var(--noc);color:#fff;border-top:24px solid;border-image:linear-gradient(90deg,var(--zel) 33.4%,var(--ora) 33.4% 66.7%,var(--mod) 66.7%) 1}
 .kontakt{position:relative;overflow:hidden;padding:0}
 .kfoto{position:absolute;inset:0}.kfoto img{display:block;width:112%;max-width:none;height:100%;object-fit:cover;object-position:0 52%}
+/* dve fotky z úvodu ich stránky sa striedajú po 6 sekundách */
+.kfoto{overflow:hidden}.kfoto .druha{position:absolute;left:0;top:0;width:130%;object-position:0 50%;opacity:0;animation:striedaj 12s ease-in-out infinite}
+@keyframes striedaj{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.kfoto .druha{animation:none}}
 .kontakt .sirka{position:relative;min-height:calc(100svh - 24px - var(--hlava,66px));display:flex;align-items:center;padding-block:clamp(40px,6vw,80px)}
 .ktext{max-width:min(620px,52%);padding:clamp(24px,3vw,44px);border-radius:16px;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15)}
 .ktext small{max-width:52ch}.kontakt .ktext .cislo{font-size:clamp(34px,5vw,74px);margin:20px 0 18px}.ktext h2{font-size:clamp(34px,4.3vw,60px)}.kontakt .ktext small{margin-top:34px}
@@ -183,7 +187,7 @@ html:has(dialog[open]){overflow:hidden}
 .detail .pas i{position:absolute;left:0;top:0;height:5px;width:100%;transform-origin:0 0;transform:scaleX(0);background:var(--akc)}
 
 @media (max-width:760px){
-  .kfoto{position:static}.kfoto img{width:100%;height:auto;aspect-ratio:1.15;object-position:68% 60%}.kontakt .sirka{display:block;min-height:0;padding-block:34px 48px}.ktext{max-width:none;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}.kontakt .ktext .cislo{font-size:min(52px,11.6vw)}
+  .kfoto{position:relative;inset:auto}.kfoto img,.kfoto .druha{width:100%;height:auto;aspect-ratio:1.15;object-position:68% 60%}.kfoto .druha{object-position:30% 60%}.kontakt .sirka{display:block;min-height:0;padding-block:34px 48px}.ktext{max-width:none;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}.kontakt .ktext .cislo{font-size:min(52px,11.6vw)}
   .poukaz .sirka{grid-template-columns:1fr}.cena b{font-size:32px}
   .hlava nav a:not(.tel){display:none}
   .hlava{height:60px}
@@ -299,7 +303,7 @@ html:has(dialog[open]){overflow:hidden}
   <div class="kraje" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas></div>
 </div></section>
 
-<section class="kontakt" id="kontakt"><div class="kfoto"><img src="img/p/kontakt-1.webp" alt="" width="1920" height="1440" loading="lazy"></div><div class="sirka"><div class="ktext">
+<section class="kontakt" id="kontakt"><div class="kfoto"><img src="img/p/kontakt-1.webp" alt="" width="1920" height="1440" loading="lazy"><img class="druha" src="img/p/kontakt-0.webp" alt="" width="1920" height="1440" loading="lazy"></div><div class="sirka"><div class="ktext">
   <h2>Zavolajte a termín overíme</h2>
   <a class="cislo" href="tel:+421949020025">0949 02 00 25</a>
   <svg class="logo velke" viewBox="-2 0 909 129" fill="currentColor" aria-hidden="true"><use href="#logo"/></svg>
