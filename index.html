@@ -674,5 +674,16 @@ const otvorDetail=(()=>{
   return otvor;
 })();
 </script>
+<script>
+/* počítadlo návštev náhľadu (firmovka.sk/api/navsteva) – bez cookies a bez IP adries; ?ja=1 = na tomto zariadení nepočítať */
+(function(){try{
+  if(navigator.webdriver||location.protocol!=='https:')return;
+  var ls=null;try{ls=localStorage}catch(e){}
+  if(/[?&]ja=1\b/.test(location.search)&&ls){ls.setItem('karavany_nepocitat','1');return}
+  if(ls&&ls.getItem('karavany_nepocitat'))return;
+  var u=(location.search.match(/[?&]utm_source=([^&]+)/)||[])[1]||'';
+  fetch('https://firmovka.sk/api/navsteva',{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({k:'karavanybb',c:'/',r:document.referrer,j:'sk',m:matchMedia('(max-width:760px)').matches?1:0,u:decodeURIComponent(u)})});
+}catch(e){}})();
+</script>
 </body>
 </html>
