@@ -123,9 +123,10 @@ main section{padding:clamp(72px,10vw,130px) var(--okraj)}
 .balik input{width:22px;height:22px;accent-color:var(--text)}
 /* filter */
 .filter{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:18px}
+.filter .dni button:disabled{opacity:.3;cursor:default;background:none;color:var(--text)}
 .cipy{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .cipy button{min-height:44px;padding:3px 15px 0;border-radius:11px;border:2px solid var(--text);background:none;color:var(--text);font:inherit;font-weight:700;cursor:pointer}
-.cipy button:hover{background:#ececec}.cipy button[aria-pressed=true]{background:var(--text);color:#fff}
+.cipy button:hover{background:#ececec}.cipy button[aria-pressed=true]{background:var(--text);color:#fff}.cipy .nic:not([aria-pressed=true]){opacity:.35}
 .filter button:focus-visible{outline:3px solid var(--fok);outline-offset:2px}
 .kolko{display:flex;gap:14px;align-items:center;font-weight:900}.kolko button{border:0;background:none;padding:10px 0;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:4px;color:var(--text);cursor:pointer}
 .auta li[hidden],.kolko button[hidden]{display:none}
@@ -340,7 +341,8 @@ body::after,.detail::after,.dopyt::after{content:"";position:fixed;inset:0;z-ind
     <div class="dni"><button type="button" data-d="-1" aria-label="O deň menej">−</button><output aria-live="polite"></output><button type="button" data-d="1" aria-label="O deň viac">+</button></div>
     <label class="balik"><input type="checkbox" id="vsetko">Riad, stôl, stoličky a gril za 70 €</label>
   </div>
-  <div class="filter" id="filter" role="group" aria-label="Prevodovka">
+  <div class="filter" id="filter" role="group" aria-label="Počet osôb a prevodovka">
+    <div class="dni"><button type="button" data-o="-1" aria-label="O osobu menej">−</button><output aria-live="polite"></output><button type="button" data-o="1" aria-label="O osobu viac">+</button></div>
     <div class="cipy"><button type="button" data-h="1" aria-pressed="false">Automat</button><button type="button" data-h="0" aria-pressed="false">Manuál</button></div>
     <p class="kolko"><span aria-live="polite"></span><button type="button" hidden>Zrušiť filter</button></p>
   </div>
@@ -488,13 +490,17 @@ const eura=n=>{n=Math.round(n*100)/100;return n.toLocaleString('sk-SK',{minimumF
   document.querySelectorAll('.sezony input').forEach(i=>i.onchange=()=>{sez=+i.value;kresli()});
   document.querySelectorAll('.volby .dni button').forEach(b=>b.onclick=()=>{dni=Math.min(60,Math.max(3,dni+ +b.dataset.d));kresli()});
   $('#vsetko').onchange=e=>{bal=e.target.checked;kresli()}; kresli();
-  // filter prevodovky: druhý klik na tú istú voľbu ju zruší
-  const F=$('#filter'),kolko=$('.kolko',F),zrus=$('button',kolko);let prevod='';
+  // filter: osoby = miesta na jazdu (každý potrebuje pás) a zároveň lôžka; druhý klik na tú istú prevodovku ju zruší
+  const F=$('#filter'),kolko=$('.kolko',F),zrus=$('button',kolko);let prevod='',osoby=2;
+  const sedi=(a,p)=>{const[l,m,au]=VYBAVA[a.f];return Math.min(l,m)>=osoby&&(p===''||+p===au)};
   const filtruj=()=>{let n=0;
-    [...ul.children].forEach((li,i)=>{li.hidden=prevod!==''&&+prevod!==VYBAVA[AUTA[i].f][2];if(!li.hidden)n++});
-    F.querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-pressed',prevod===b.dataset.h));
-    $('span',kolko).textContent=n+(n<2?' karavan':n<5?' karavany':' karavanov');zrus.hidden=prevod===''};
-  F.onclick=e=>{const b=e.target.closest('button');if(!b)return;prevod=b===zrus||prevod===b.dataset.h?'':b.dataset.h;filtruj()};
+    $('output',F).textContent=osoby+(osoby<2?' osoba':osoby<5?' osoby':' osôb');$('[data-o="-1"]',F).disabled=osoby<2;$('[data-o="1"]',F).disabled=osoby>6;
+    [...ul.children].forEach((li,i)=>{li.hidden=!sedi(AUTA[i],prevod);if(!li.hidden)n++});
+    F.querySelectorAll('[data-h]').forEach(b=>{b.setAttribute('aria-pressed',prevod===b.dataset.h);b.classList.toggle('nic',!AUTA.some(a=>sedi(a,b.dataset.h)))});
+    $('span',kolko).textContent=n?n+(n<2?' karavan':n<5?' karavany':' karavanov'):'Taký karavan v ponuke nie je.';zrus.hidden=prevod===''&&osoby<3};
+  F.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b===zrus){prevod='';osoby=2}else if(b.dataset.o)osoby=Math.min(7,Math.max(1,osoby+ +b.dataset.o));else prevod=prevod===b.dataset.h?'':b.dataset.h;
+    filtruj()};
   filtruj();
 }
 const UVODNY=0; // karavan v prehliadke po otvorení stránky
